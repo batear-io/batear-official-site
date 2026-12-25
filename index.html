@@ -1,538 +1,360 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Batear — Open-Source Acoustic Drone Detection</title>
-  <meta name="description" content="Ultra-low-cost, edge-only acoustic drone detection on ESP32-S3 with encrypted LoRa alerting. Open-source civil defense technology.">
-  <meta property="og:title" content="Batear — Open-Source Acoustic Drone Detection">
-  <meta property="og:description" content="Ultra-low-cost, edge-only acoustic drone detection on ESP32-S3 with encrypted LoRa alerting.">
-  <meta property="og:image" content="icon.png">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://batear.io">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" href="icon.png">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'bat-white': '#ffffff',
-            'bat-light': '#f8f9fa',
-            'bat-card': '#ffffff',
-            'bat-blue': '#00A3FF',
-            'bat-blue-dark': '#0080cc',
-            'bat-gray': '#6b7280',
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 163, 255, 0.4); }
-      50% { box-shadow: 0 0 20px 4px rgba(0, 163, 255, 0.15); }
-    }
-    .animate-fade-in-up { animation: fadeInUp 0.6s ease-out both; }
-    .delay-100 { animation-delay: 0.1s; }
-    .delay-200 { animation-delay: 0.2s; }
-    .delay-300 { animation-delay: 0.3s; }
-    .animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
-    @keyframes slideInLeft {
-      from { opacity: 0; transform: translateX(-40px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes slideInRight {
-      from { opacity: 0; transform: translateX(40px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes scaleIn {
-      from { opacity: 0; transform: scale(0.85); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .reveal { opacity: 0; }
-    .reveal.visible { animation-fill-mode: both; }
-    .reveal.slide-left.visible { animation: slideInLeft 0.6s ease-out both; }
-    .reveal.slide-right.visible { animation: slideInRight 0.6s ease-out both; }
-    .reveal.scale-up.visible { animation: scaleIn 0.5s ease-out both; }
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #f8f9fa; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batear — Open-Source Acoustic Drone Detection</title>
+<meta name="description" content="An open-source ESP32-S3 device that listens for drones and sends encrypted LoRa alerts. No cloud, no subscription.">
+<meta property="og:title" content="Batear — Open-Source Acoustic Drone Detection">
+<meta property="og:description" content="An open-source ESP32-S3 device that listens for drones and sends encrypted LoRa alerts.">
+<meta property="og:image" content="https://www.batear.io/og.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.batear.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#061114">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap">
+<style>
+:root{--deep:#061114;--sea:#0a262c;--teal:#18626f;--glow:#62c2de;--ice:#eefafa;--mist:#a5c0c4;--line:rgba(98,194,222,.28)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--deep);color:var(--ice);font:17px/1.6 Onest,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--glow);outline-offset:4px;border-radius:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-weight:500;line-height:1.06;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,84px)}
+h2{font-size:clamp(32px,4.2vw,56px)}
+h3{font-size:24px;font-weight:500;line-height:1.25;letter-spacing:-.01em}
+:lang(zh-Hant) :is(h1,h2,h3){letter-spacing:0;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+:lang(zh-Hant) h1{font-size:clamp(28px,5vw,70px)}
+:lang(zh-Hant) h2{font-size:clamp(28px,3.4vw,46px)}
+:lang(uk) h1{font-size:clamp(34px,5.2vw,72px)}
+.wrap{width:min(1240px,100% - clamp(40px,8vw,120px));margin-inline:auto}
+.band{padding-block:clamp(72px,10vw,144px)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,6vw,96px);align-items:end}
+.two>p{color:var(--mist);font-size:18px}
+
+header{position:absolute;inset:0 0 auto;z-index:2}
+header .wrap{display:flex;align-items:center;gap:32px;height:88px}
+.logo{display:flex;align-items:center;gap:12px;margin-right:auto;font-size:21px;font-weight:600;text-decoration:none}
+.logo img{width:34px;height:34px;filter:brightness(0) invert(1)}
+nav{display:flex;gap:30px;font-size:15px}
+nav a{text-decoration:none;padding-block:10px}
+nav a:hover{color:var(--glow)}
+select{appearance:none;background:transparent;color:var(--ice);border:1px solid rgba(238,250,250,.35);border-radius:99px;font:inherit;font-size:16px;height:44px;padding:0 38px 0 18px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23eefafa' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:11px}
+select option{background:var(--deep);color:var(--ice)}
+details{display:none}
+.hero{position:relative;height:min(900px,100svh);min-height:660px;overflow:hidden}
+.hero .strip{position:absolute;left:0;bottom:0;height:68%;width:max(230vw,2400px);max-width:none;object-fit:fill;animation:drift 80s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(calc(100vw - 100%))}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--deep) 32%,rgba(6,17,20,.72) 52%,rgba(6,17,20,0) 74%,rgba(6,17,20,0) 86%,var(--deep))}
+.hero .wrap{position:relative;z-index:1;padding-top:clamp(128px,17svh,176px)}
+.hero h1{max-width:12.5em}
+.hero .sub{display:flex;flex-wrap:wrap;gap:28px 64px;align-items:center;margin-top:28px}
+.hero .sub p{flex:1 1 380px;max-width:560px;font-size:19px;color:#cfe3e5}
+.hero .sub .acts{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 28px;border-radius:99px;border:1px solid rgba(238,250,250,.55);font-weight:500;text-decoration:none;transition:background-color .2s}
+.btn:hover{background:rgba(98,194,222,.16)}
+.btn.main{background:var(--glow);border-color:var(--glow);color:var(--deep)}
+.btn.main:hover{background:#8ad6ec}
+.cap{width:min(1240px,100% - clamp(40px,8vw,120px));margin:20px auto 0;font-size:15px;color:var(--mist)}
+
+.heard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:clamp(40px,6vw,72px)}
+.heard img{width:100%;height:auto;aspect-ratio:25/16;object-fit:cover}
+.heard h3{margin-top:22px}
+.heard p{margin-top:6px;color:var(--mist);font-size:16px}
+.range{margin-top:clamp(36px,4vw,56px);padding-top:22px;border-top:1px solid var(--line);color:var(--mist)}
+
+.path{background:var(--sea)}
+.path h2{max-width:15em}
+.path ol{list-style:none;margin:clamp(44px,6vw,80px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+.path svg{display:block;width:100%;height:150px;margin-bottom:26px;fill:none;stroke:var(--ice);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.path .f{fill:var(--ice);stroke:none}.path .o{fill:var(--glow);stroke:none}
+.path li p{margin-top:10px;color:var(--mist)}
+
+.hw .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(36px,7vw,112px);align-items:start}
+.hw p{color:var(--mist)}
+.hw h2+p{margin-top:20px;font-size:18px;max-width:26em}
+.hw dl{margin:0;border-bottom:1px solid var(--line)}
+.hw dl div{padding-block:26px;border-top:1px solid var(--line)}
+.hw dt{font-size:24px;line-height:1.3}
+.hw dd{margin:6px 0 0;color:var(--mist)}
+
+.case{background:var(--sea)}
+.case .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(36px,7vw,112px);align-items:center}
+.case img{width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;object-position:50% 74%}
+.case p{margin-top:20px;color:var(--mist)}
+.case h2+p{font-size:18px}
+
+.press a{display:grid;grid-template-columns:11em 1fr auto;gap:8px 32px;align-items:baseline;padding-block:28px;border-top:1px solid var(--line);text-decoration:none;font-size:clamp(19px,2vw,24px);line-height:1.35}
+.press a:last-child{border-bottom:1px solid var(--line)}
+.press b{font-size:17px;font-weight:500;color:var(--mist)}
+.press i{font-style:normal;color:var(--mist)}
+.press a:hover,.press a:hover i{color:var(--glow)}
+.press h2{margin-bottom:clamp(32px,4vw,56px)}
+
+.give{background:var(--glow);color:var(--deep)}
+.give p{font-size:18px}
+.give .btn{border-color:var(--deep)}
+.give .btn:hover{background:rgba(6,17,20,.1)}
+.give .btn.main{background:var(--deep);border-color:var(--deep);color:var(--ice)}
+.give .btn.main:hover{background:var(--sea)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding-block:40px;font-size:15px;color:var(--mist)}
+footer .wrap p{margin-right:auto}
+footer .wrap div{display:flex;gap:8px;margin-right:-11px}
+footer a{display:grid;place-items:center;width:44px;height:44px}
+footer svg{width:21px;height:21px;fill:currentColor}
+footer a:hover{color:var(--glow)}
+
+@media(max-width:1080px){
+header .wrap{height:72px;gap:12px}
+header nav{display:none}
+details{display:block}
+summary{list-style:none;cursor:pointer;height:44px;padding:0 18px;display:flex;align-items:center;border:1px solid rgba(238,250,250,.35);border-radius:99px;font-size:16px}
+summary::-webkit-details-marker{display:none}
+details[open] div{position:absolute;left:0;right:0;top:72px;display:grid;padding:12px clamp(20px,4vw,60px) 24px;background:var(--deep);font-size:20px}
+details div a{padding-block:12px;text-decoration:none;border-bottom:1px solid var(--line)}
+}
+@media(max-width:860px){
+.hero{height:auto;min-height:0;padding-bottom:min(46svh,380px)}
+.hero .strip{height:min(56svh,460px);width:1700px}
+.hero::after{background:linear-gradient(var(--deep) calc(100% - min(56svh,460px)),rgba(6,17,20,0) calc(100% - min(34svh,280px)),rgba(6,17,20,0) 94%,var(--deep))}
+.hero .wrap{padding-top:112px}
+.hero .sub p{font-size:18px;flex-basis:100%}
+.hero .sub .acts{width:100%}
+.two,.hw .wrap,.case .wrap,.heard,.path ol{grid-template-columns:minmax(0,1fr)}
+.heard{gap:40px}.heard img{aspect-ratio:2/1}
+.path ol{gap:52px}
+.path svg{height:130px;width:auto;margin-bottom:18px}
+.press a{grid-template-columns:1fr auto}.press b{grid-column:1/-1}
+}
+@media(max-width:480px){.btn{width:100%}header .wrap{gap:8px;width:calc(100% - 32px)}select{padding:0 30px 0 14px;background-position:right 12px center;font-size:15px}summary{padding:0 14px;font-size:15px}.logo{gap:8px;font-size:19px}footer .wrap div{margin-left:-11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
 </head>
-<body class="bg-bat-white text-gray-700 font-sans">
+<body>
+<header><div class="wrap">
+<a class="logo" href="#"><img src="icon.png" alt="">Batear</a>
+<nav><a href="#how" data-i18n="nav.how">How it works</a><a href="#hardware" data-i18n="nav.hardware">Hardware</a><a href="https://docs.batear.io" data-i18n="nav.docs">Docs</a><a href="https://github.com/batear-io/batear" target="_blank" rel="noopener">GitHub</a><a href="https://opencollective.com/batear" data-i18n="nav.donate">Donate</a></nav>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="zh">繁體中文</option><option value="uk">Українська</option></select>
+<details id="menu"><summary data-i18n="nav.menu">Menu</summary><div><a href="#how" data-i18n="nav.how">How it works</a><a href="#hardware" data-i18n="nav.hardware">Hardware</a><a href="https://docs.batear.io" data-i18n="nav.docs">Docs</a><a href="https://github.com/batear-io/batear" target="_blank" rel="noopener">GitHub</a><a href="https://opencollective.com/batear" data-i18n="nav.donate">Donate</a></div></details>
+</div></header>
 
-  <!-- NAV -->
-  <nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2">
-        <img src="icon.png" alt="Batear" class="h-8 w-8">
-        <span class="text-gray-900 font-bold text-lg">Batear</span>
-      </a>
-      <div class="hidden md:flex items-center gap-6">
-        <a href="#features" data-i18n="nav.features" class="text-bat-gray hover:text-gray-900 transition-colors text-sm">Features</a>
-        <a href="https://docs.batear.io" data-i18n="nav.docs" class="text-bat-gray hover:text-gray-900 transition-colors text-sm">Docs</a>
-        <a href="https://github.com/batear-io/batear" target="_blank" rel="noopener" class="text-bat-gray hover:text-gray-900 transition-colors text-sm">GitHub</a>
-        <a href="https://opencollective.com/batear" data-i18n="nav.donate" class="text-bat-gray hover:text-gray-900 transition-colors text-sm">Donate</a>
-        <select id="lang-switcher" class="bg-bat-light border border-gray-200 rounded px-2 py-1 text-sm text-gray-700 focus:border-bat-blue focus:outline-none cursor-pointer">
-          <option value="en">English</option>
-          <option value="zh">繁體中文</option>
-          <option value="uk">Українська</option>
-        </select>
-      </div>
-      <button id="mobile-menu-btn" class="md:hidden text-gray-600 hover:text-gray-900" aria-label="Toggle menu">
-        <i data-lucide="menu" class="w-6 h-6"></i>
-      </button>
-    </div>
-    <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200 bg-white/95 backdrop-blur-md px-4 pb-4 pt-2 space-y-3">
-      <a href="#features" data-i18n="nav.features" class="block text-bat-gray hover:text-gray-900 transition-colors text-sm py-1">Features</a>
-      <a href="https://docs.batear.io" data-i18n="nav.docs" class="block text-bat-gray hover:text-gray-900 transition-colors text-sm py-1">Docs</a>
-      <a href="https://github.com/batear-io/batear" target="_blank" rel="noopener" class="block text-bat-gray hover:text-gray-900 transition-colors text-sm py-1">GitHub</a>
-      <a href="https://opencollective.com/batear" data-i18n="nav.donate" class="block text-bat-gray hover:text-gray-900 transition-colors text-sm py-1">Donate</a>
-      <select id="lang-switcher-mobile" class="w-full bg-bat-light border border-gray-200 rounded px-2 py-1.5 text-sm text-gray-700 focus:border-bat-blue focus:outline-none cursor-pointer mt-2">
-        <option value="en">English</option>
-        <option value="zh">繁體中文</option>
-        <option value="uk">Українська</option>
-      </select>
-    </div>
-  </nav>
+<main>
+<section class="hero">
+<img class="strip" src="flyby.webp" width="3600" height="1000" fetchpriority="high" alt="">
+<div class="wrap">
+<h1 data-i18n="hero.headline">Built for defense, hoping it becomes unnecessary.</h1>
+<div class="sub"><p data-i18n="hero.sub">Batear is an open-source device that listens for drones and sends an encrypted alert within seconds. No cloud, no subscription, about $15 in parts.</p><div class="acts"><a class="btn main" href="https://docs.batear.io/flasher/" data-i18n="hero.flash">Flash a board</a><a class="btn" href="https://docs.batear.io" data-i18n="hero.docs">Read the docs</a></div></div>
+</div>
+</section>
+<p class="cap" data-i18n="hear.cap">Above: a real recording. A 4-inch FPV drone flies past the microphone, and each bright line is a rotor tone.</p>
 
-  <!-- HERO -->
-  <section class="pt-32 pb-20 px-4">
-    <div class="max-w-4xl mx-auto text-center">
-      <img src="icon.png" alt="Batear Logo" class="w-20 h-20 mx-auto mb-8 animate-fade-in-up">
-      <h1 data-i18n="hero.headline" class="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight mb-6 animate-fade-in-up delay-100">
-        Built for defense, hoping it becomes unnecessary.
-      </h1>
-      <p data-i18n="hero.subheadline" class="text-lg md:text-xl text-bat-gray max-w-2xl mx-auto mb-10 animate-fade-in-up delay-200">
-        Open-source acoustic drone detection for civil defense. Real-time protection, zero cloud costs.
-      </p>
-      <div class="flex flex-col sm:flex-row gap-4 justify-center flex-wrap animate-fade-in-up delay-300">
-        <a href="https://docs.batear.io/flasher/" class="inline-flex items-center justify-center gap-2 bg-bat-blue hover:bg-bat-blue-dark text-white font-semibold px-8 py-3 rounded-lg transition-colors animate-pulse-glow">
-          <i data-lucide="zap" class="w-5 h-5"></i>
-          <span data-i18n="hero.cta_flasher">Web Flasher</span>
-        </a>
-        <a href="https://docs.batear.io" class="inline-flex items-center justify-center gap-2 border border-bat-blue text-bat-blue hover:bg-bat-blue/10 font-semibold px-8 py-3 rounded-lg transition-colors">
-          <i data-lucide="book-open" class="w-5 h-5"></i>
-          <span data-i18n="hero.cta_docs">Explore Documentation</span>
-        </a>
-        <a href="https://opencollective.com/batear" class="inline-flex items-center justify-center gap-2 border border-bat-blue text-bat-blue hover:bg-bat-blue/10 font-semibold px-8 py-3 rounded-lg transition-colors">
-          <i data-lucide="heart" class="w-5 h-5"></i>
-          <span data-i18n="hero.cta_sponsor">Sponsor the Mission</span>
-        </a>
-      </div>
-    </div>
-  </section>
+<section class="band" id="how"><div class="wrap">
+<div class="two"><h2 data-i18n="hear.title">Every drone hums. Batear knows the tune.</h2><p data-i18n="hear.desc">Spinning rotors leave a ladder of tones that hold steady while everything else comes and goes. A small neural network on the chip looks for that pattern, and learns to ignore the hum of fans and machines.</p></div>
+<div class="heard"><figure><img src="heard-fpv.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.1t">4-inch FPV drone</h3><p data-i18n="hear.1d">A ladder of tones, bending together as the pilot changes speed.</p></figure><figure><img src="heard-mini.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.2t">DJI Mini 4 Pro</h3><p data-i18n="hear.2d">The same ladder, thinner and steadier, from 30 to 50 m away.</p></figure><figure><img src="heard-none.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.3t">Countryside, no drone</h3><p data-i18n="hear.3d">Background noise and a single passing tone. No ladder.</p></figure></div>
+<p class="range" data-i18n="hear.range">Range depends on the drone, the wind and the noise around it. Small drones beyond about 80 m are usually missed.</p>
+</div></section>
 
-  <!-- IMPACT BANNER -->
-  <section class="py-6 bg-blue-50 border-y border-blue-100">
-    <div class="max-w-4xl mx-auto px-4 text-center">
-      <p class="text-bat-blue font-medium flex items-start justify-center gap-2">
-        <i data-lucide="shield-check" class="w-5 h-5 flex-shrink-0 mt-0.5"></i>
-        <span data-i18n="impact.text">Proudly fiscally hosted by Open Source Collective. Your 501(c)(3) tax-deductible donations directly support open-source civil defense.</span>
-      </p>
-    </div>
-  </section>
+<section class="path band"><div class="wrap">
+<h2 data-i18n="path.title">From a sound in the sky to a light in your hall</h2>
+<ol>
+<li><svg viewBox="0 0 320 150" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="M14 58h52M106 58h52M40 58v14M132 58v14M40 72q46-20 92 0l-12 18H52z"/><path class="f" d="M74 82h24v12H74z"/><path d="M186 50q14 25 0 50M208 38q22 37 0 74M230 26q30 49 0 98"/><rect x="268" y="42" width="42" height="66" rx="8"/><circle class="o" cx="289" cy="64" r="8"/></svg><h3 data-i18n="path.1t">Listen</h3><p data-i18n="path.1d">A microphone and an ESP32-S3 analyse the sound on the spot. Audio is never sent to a cloud.</p></li>
+<li><svg viewBox="0 0 320 150" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path stroke-dasharray="1 9" d="M46 100Q100 16 156 66M164 66Q220 6 276 92"/><g><rect x="22" y="88" width="42" height="50" rx="8"/><rect x="139" y="62" width="42" height="50" rx="8"/><rect x="256" y="88" width="42" height="50" rx="8"/></g><circle class="o" cx="43" cy="108" r="7"/><circle class="o" cx="160" cy="82" r="7"/><circle class="o" cx="277" cy="108" r="7"/></svg><h3 data-i18n="path.2t">Relay</h3><p data-i18n="path.2d">The alert travels over sub-GHz LoRa, encrypted with AES-128-GCM. Nodes pass it on, so sensors need no Wi-Fi.</p></li>
+<li><svg viewBox="0 0 320 150" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="M20 76 92 20l72 56M36 66v70h112V66"/><path class="o" d="M66 84h52v52H66z"/><path d="M66 84h52v52H66zM92 84v52M66 110h52"/><path d="M196 58q12 18 0 36M216 46q20 30 0 60"/><path d="M258 104h52q-10-8-10-24a16 16 0 0 0-32 0q0 16-10 24zM278 114q6 6 12 0"/></svg><h3 data-i18n="path.3t">Act</h3><p data-i18n="path.3d">A gateway publishes it over MQTT. Home Assistant finds every sensor by itself, ready for your automations.</p></li>
+</ol></div></section>
 
-  <!-- FEATURES -->
-  <section id="features" class="py-20 px-4">
-    <div class="max-w-6xl mx-auto">
-      <h2 data-i18n="features.title" class="text-3xl font-bold text-gray-900 text-center mb-12">Why Batear?</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<section class="hw band" id="hardware"><div class="wrap">
+<div><h2 data-i18n="hw.title">Pick a board</h2><p data-i18n="hw.desc">Plug it in, open the web flasher, and choose what it should do. No toolchain needed.</p><div class="acts"><a class="btn main" href="https://docs.batear.io/flasher/" data-i18n="hero.flash">Flash a board</a></div></div>
+<dl><div><dt>Heltec WiFi LoRa 32 V3</dt><dd data-i18n="hw.v3">The usual choice. Runs as a sensor, relay or gateway.</dd></div><div><dt>Heltec WiFi LoRa 32 V4</dt><dd data-i18n="hw.v4">The same roles on the newer Heltec board.</dd></div><div><dt>LILYGO T-ETH-Lite S3</dt><dd data-i18n="hw.eth">Wired Ethernet, with recording to an SD card.</dd></div></dl>
+</div></section>
 
-        <div class="bg-bat-card border border-gray-200 rounded-xl p-6 hover:border-bat-blue/50 transition-all duration-200 hover:scale-[1.02] shadow-sm">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2 bg-bat-blue/10 rounded-lg">
-              <i data-lucide="cpu" class="w-6 h-6 text-bat-blue"></i>
-            </div>
-            <h3 data-i18n="feature.fft.title" class="text-xl font-semibold text-gray-900">Edge Audio AI</h3>
-          </div>
-          <p data-i18n="feature.fft.desc" class="text-bat-gray leading-relaxed">
-            FFT analysis and a tiny neural network run entirely on the ESP32-S3. No cloud round-trips — alerts within seconds.
-          </p>
-        </div>
+<section class="case band" id="case"><div class="wrap"><div>
+<h2 data-i18n="case.title">Give it a shell</h2><p data-i18n="case.desc">A 3D-printable case for the Heltec V3, with a window for the display and access to the buttons.</p>
+<p><span data-i18n="case.by">Designed by</span> <a href="https://github.com/nelson8588x2" target="_blank" rel="noopener">@nelson8588x2</a></p>
+<div class="acts"><a class="btn main" href="https://makerworld.com/en/models/3581398-batear-case" target="_blank" rel="noopener" data-i18n="case.mw">Get it on MakerWorld</a><a class="btn" href="https://github.com/nelson8588x2/batear-case" target="_blank" rel="noopener" data-i18n="case.step">STEP files on GitHub</a></div>
+</div><img id="photo" src="case.jpg" width="896" height="1195" loading="lazy" alt="Two Batear devices, one black and one white, on a mossy log in a forest"></div></section>
 
-        <div class="bg-bat-card border border-gray-200 rounded-xl p-6 hover:border-bat-blue/50 transition-all duration-200 hover:scale-[1.02] shadow-sm">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2 bg-bat-blue/10 rounded-lg">
-              <i data-lucide="radio" class="w-6 h-6 text-bat-blue"></i>
-            </div>
-            <h3 data-i18n="feature.lora.title" class="text-xl font-semibold text-gray-900">Encrypted LoRa Alerts</h3>
-          </div>
-          <p data-i18n="feature.lora.desc" class="text-bat-gray leading-relaxed">
-            AES-128-GCM encrypted packets over LoRa sub-GHz. Designed for contested RF environments with anti-jamming resilience.
-          </p>
-        </div>
+<section class="press band"><div class="wrap"><h2 data-i18n="press.title">In the press</h2><a href="https://hackaday.com/2026/03/23/acoustic-drone-detection-on-the-cheap-with-esp32/" target="_blank" rel="noopener"><b>Hackaday</b><span data-i18n="press.1">Acoustic drone detection on the cheap with ESP32</span><i aria-hidden="true">↗</i></a><a href="https://blog.adafruit.com/2026/03/24/batear-a-sub-15-acoustic-drone-detector-using-an-esp32-s3/" target="_blank" rel="noopener"><b>Adafruit</b><span data-i18n="press.2">A sub-$15 acoustic drone detector using an ESP32-S3</span><i aria-hidden="true">↗</i></a><a href="https://www.hackster.io/news/the-15-ear-that-listens-for-unwanted-drones-b5f44e5b23b5" target="_blank" rel="noopener"><b>Hackster.io</b><span data-i18n="press.3">The $15 “ear” that listens for unwanted drones</span><i aria-hidden="true">↗</i></a></div></section>
 
-        <div class="bg-bat-card border border-gray-200 rounded-xl p-6 hover:border-bat-blue/50 transition-all duration-200 hover:scale-[1.02] shadow-sm">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2 bg-bat-blue/10 rounded-lg">
-              <i data-lucide="house" class="w-6 h-6 text-bat-blue"></i>
-            </div>
-            <h3 data-i18n="feature.ha.title" class="text-xl font-semibold text-gray-900">Home Assistant Ready</h3>
-          </div>
-          <p data-i18n="feature.ha.desc" class="text-bat-gray leading-relaxed">
-            MQTT auto-discovery means plug-and-play integration. Trigger automations, log events, and monitor your airspace from your dashboard.
-          </p>
-        </div>
+<section class="give band"><div class="wrap two"><h2 data-i18n="give.title">Keep it open</h2><div><p data-i18n="give.desc">Batear is fiscally hosted by Open Source Collective, a 501(c)(6) nonprofit. Donations pay for hardware, testing and development.</p><div class="acts"><a class="btn main" href="https://opencollective.com/batear" data-i18n="give.cta">Support Batear</a><a class="btn" href="https://github.com/batear-io/batear" target="_blank" rel="noopener" data-i18n="give.code">View the code</a></div></div></div></section>
+</main>
 
-        <div class="bg-bat-card border border-gray-200 rounded-xl p-6 hover:border-bat-blue/50 transition-all duration-200 hover:scale-[1.02] shadow-sm">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2 bg-bat-blue/10 rounded-lg">
-              <i data-lucide="circuit-board" class="w-6 h-6 text-bat-blue"></i>
-            </div>
-            <h3 data-i18n="feature.hw.title" class="text-xl font-semibold text-gray-900">Hardware Flexibility</h3>
-          </div>
-          <p data-i18n="feature.hw.desc" class="text-bat-gray leading-relaxed">
-            Supports Heltec WiFi LoRa 32 V3 out of the box, with a board abstraction layer ready for LILYGO PoE and other ESP32-S3 variants.
-          </p>
-          <a href="#case" class="inline-flex items-center gap-1.5 mt-4 text-sm font-medium text-bat-blue hover:underline">
-            <i data-lucide="box" class="w-4 h-4"></i>
-            <span data-i18n="feature.hw.case">Community 3D-printable case for Heltec V3</span>
-          </a>
-        </div>
+<footer><div class="wrap"><p data-i18n="foot">© 2026 TN666. MIT License.</p><div><a href="https://github.com/batear-io/batear" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg></a><a href="https://x.com/TheBatear" target="_blank" rel="noopener" aria-label="X (Twitter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://www.linkedin.com/company/batear" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a><a href="https://discord.gg/ZgUz2v5r8e" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a></div></div></footer>
 
-      </div>
-    </div>
-  </section>
-
-  <!-- 3D-PRINTABLE CASE -->
-  <section id="case" class="py-20 px-4">
-    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-      <a href="https://makerworld.com/en/models/3581398-batear-case" target="_blank" rel="noopener" class="block">
-        <img src="case.jpg" width="896" height="1195" loading="lazy"
-             alt="Two Batear cases, one black and one white, on a mossy log; the white one shows the OLED through its window"
-             class="w-full max-w-sm mx-auto rounded-xl shadow-lg">
-      </a>
-      <div class="text-center md:text-left">
-        <div class="inline-flex items-center gap-2 bg-bat-blue/10 text-bat-blue px-4 py-1.5 rounded-full text-sm font-medium mb-6">
-          <i data-lucide="box" class="w-4 h-4"></i>
-          <span data-i18n="case.badge">Community design</span>
-        </div>
-        <h2 data-i18n="case.title" class="text-3xl font-bold text-gray-900 mb-4">Print Your Own Case</h2>
-        <p data-i18n="case.desc" class="text-bat-gray text-lg leading-relaxed mb-3">
-          A 3D-printable enclosure for the Heltec WiFi LoRa 32 V3, with a window for the OLED and access to the buttons. Download the model and print your own.
-        </p>
-        <p class="text-sm text-bat-gray mb-8">
-          <span data-i18n="case.by">Designed by</span>
-          <a href="https://github.com/nelson8588x2" target="_blank" rel="noopener" class="font-medium text-bat-blue hover:underline">@nelson8588x2</a>
-        </p>
-        <div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
-          <a href="https://makerworld.com/en/models/3581398-batear-case" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-bat-blue hover:bg-bat-blue/90 text-white font-semibold px-6 py-3 rounded-lg transition-colors">
-            <i data-lucide="download" class="w-5 h-5"></i>
-            <span data-i18n="case.cta_makerworld">Download on MakerWorld</span>
-          </a>
-          <a href="https://github.com/nelson8588x2/batear-case" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 border border-gray-300 hover:border-bat-blue text-gray-700 hover:text-bat-blue font-semibold px-6 py-3 rounded-lg transition-colors">
-            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
-            <span data-i18n="case.cta_step">STEP files on GitHub</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FIELD TESTING -->
-  <section class="py-20 px-4 bg-bat-light">
-    <div class="max-w-4xl mx-auto text-center">
-      <div class="inline-flex items-center gap-2 bg-amber-50 text-amber-600 border border-amber-200 px-4 py-1.5 rounded-full text-sm font-medium mb-6">
-        <i data-lucide="map-pin" class="w-4 h-4"></i>
-        <span data-i18n="field.badge">Active Field Testing</span>
-      </div>
-      <h2 data-i18n="field.title" class="text-3xl font-bold text-gray-900 mb-6">Proven Under Pressure</h2>
-      <p data-i18n="field.desc" class="text-bat-gray text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
-        Batear is being field-tested in collaboration with Ukrainian defense experts in active electronic warfare environments. Our partners' identities remain confidential for their safety.
-      </p>
-    </div>
-  </section>
-
-  <!-- FEATURED IN -->
-  <section class="py-20 px-4">
-    <div class="max-w-5xl mx-auto">
-      <h2 data-i18n="press.title" class="text-3xl font-bold text-gray-900 text-center mb-4 reveal scale-up">Featured In</h2>
-      <p data-i18n="press.subtitle" class="text-bat-gray text-center mb-12 reveal scale-up" style="animation-delay:0.1s">What the community is saying about Batear.</p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-        <a href="https://hackaday.com/2026/03/23/acoustic-drone-detection-on-the-cheap-with-esp32/" target="_blank" rel="noopener"
-           class="group bg-bat-card border border-gray-200 rounded-xl p-6 hover:border-bat-blue/50 hover:shadow-md transition-all duration-300 reveal slide-left">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2 bg-gray-100 rounded-lg group-hover:bg-bat-blue/10 transition-colors">
-              <i data-lucide="cpu" class="w-5 h-5 text-gray-500 group-hover:text-bat-blue transition-colors"></i>
-            </div>
-            <span class="text-xs font-semibold text-bat-gray uppercase tracking-wider">Hackaday</span>
-          </div>
-          <h3 class="text-gray-900 font-semibold mb-2 group-hover:text-bat-blue transition-colors" data-i18n="press.hackaday.title">Acoustic Drone Detection On The Cheap With ESP32</h3>
-          <p class="text-bat-gray text-sm leading-relaxed" data-i18n="press.hackaday.desc">A "retrovation" inspired by WWII-era acoustic aircraft detectors — edge-only processing at just $15 per node.</p>
-          <div class="mt-4 inline-flex items-center gap-1 text-bat-blue text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-            <span data-i18n="press.read">Read article</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </div>
-        </a>
-
-        <a href="https://blog.adafruit.com/2026/03/24/batear-a-sub-15-acoustic-drone-detector-using-an-esp32-s3/" target="_blank" rel="noopener"
-           class="group bg-bat-card border border-gray-200 rounded-xl p-6 hover:border-bat-blue/50 hover:shadow-md transition-all duration-300 reveal scale-up" style="animation-delay:0.15s">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2 bg-gray-100 rounded-lg group-hover:bg-bat-blue/10 transition-colors">
-              <i data-lucide="circuit-board" class="w-5 h-5 text-gray-500 group-hover:text-bat-blue transition-colors"></i>
-            </div>
-            <span class="text-xs font-semibold text-bat-gray uppercase tracking-wider">Adafruit</span>
-          </div>
-          <h3 class="text-gray-900 font-semibold mb-2 group-hover:text-bat-blue transition-colors" data-i18n="press.adafruit.title">A Sub-$15 Acoustic Drone Detector Using an ESP32-S3</h3>
-          <p class="text-bat-gray text-sm leading-relaxed" data-i18n="press.adafruit.desc">Adafruit spotlights Batear as an accessible, open-source approach to drone detection for makers and civil defense.</p>
-          <div class="mt-4 inline-flex items-center gap-1 text-bat-blue text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-            <span data-i18n="press.read">Read article</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </div>
-        </a>
-
-        <a href="https://www.hackster.io/news/the-15-ear-that-listens-for-unwanted-drones-b5f44e5b23b5" target="_blank" rel="noopener"
-           class="group bg-bat-card border border-gray-200 rounded-xl p-6 hover:border-bat-blue/50 hover:shadow-md transition-all duration-300 reveal slide-right" style="animation-delay:0.3s">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2 bg-gray-100 rounded-lg group-hover:bg-bat-blue/10 transition-colors">
-              <i data-lucide="radio" class="w-5 h-5 text-gray-500 group-hover:text-bat-blue transition-colors"></i>
-            </div>
-            <span class="text-xs font-semibold text-bat-gray uppercase tracking-wider">Hackster.io</span>
-          </div>
-          <h3 class="text-gray-900 font-semibold mb-2 group-hover:text-bat-blue transition-colors" data-i18n="press.hackster.title">The $15 "Ear" That Listens for Unwanted Drones</h3>
-          <p class="text-bat-gray text-sm leading-relaxed" data-i18n="press.hackster.desc">Focusing on the efficiency of edge detection — no internet, no cloud, no subscription — suitable for off-grid deployments.</p>
-          <div class="mt-4 inline-flex items-center gap-1 text-bat-blue text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-            <span data-i18n="press.read">Read article</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </div>
-        </a>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="py-12 px-4 border-t border-gray-200">
-    <div class="max-w-6xl mx-auto">
-      <div class="flex flex-col md:flex-row justify-between items-center gap-6">
-        <a href="#" class="flex items-center gap-2">
-          <img src="icon.png" alt="Batear" class="h-6 w-6">
-          <span class="text-gray-900 font-semibold">Batear</span>
-        </a>
-        <div class="flex items-center gap-5">
-          <a href="https://github.com/batear-io/batear" target="_blank" rel="noopener" class="text-bat-gray hover:text-gray-900 transition-colors" aria-label="GitHub">
-            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
-          </a>
-          <a href="https://x.com/TheBatear" target="_blank" rel="noopener" class="text-bat-gray hover:text-gray-900 transition-colors" aria-label="X (Twitter)">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          </a>
-          <a href="https://www.linkedin.com/company/batear" target="_blank" rel="noopener" class="text-bat-gray hover:text-gray-900 transition-colors" aria-label="LinkedIn">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-          </a>
-          <a href="https://discord.gg/ZgUz2v5r8e" target="_blank" rel="noopener" class="text-bat-gray hover:text-gray-900 transition-colors" aria-label="Discord">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-          </a>
-        </div>
-        <div class="text-bat-gray text-sm text-center md:text-right">
-          <p data-i18n="footer.copyright">&copy; 2026 TN666. MIT License.</p>
-          <p data-i18n="footer.osc" class="text-xs mt-1">Fiscally hosted by Open Source Collective</p>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    // ── i18n Translations ──
-    const translations = {
-      en: {
-        'case.badge': 'Community design',
-        'case.title': 'Print Your Own Case',
-        'case.desc': 'A 3D-printable enclosure for the Heltec WiFi LoRa 32 V3, with a window for the OLED and access to the buttons. Download the model and print your own.',
-        'case.by': 'Designed by',
-        'case.cta_makerworld': 'Download on MakerWorld',
-        'case.cta_step': 'STEP files on GitHub',
-        'nav.features': 'Features',
-        'nav.docs': 'Docs',
-        'nav.donate': 'Donate',
-        'hero.headline': 'Built for defense, hoping it becomes unnecessary.',
-        'hero.subheadline': 'Open-source acoustic drone detection for civil defense. Real-time protection, zero cloud costs.',
-        'hero.cta_flasher': 'Web Flasher',
-        'hero.cta_docs': 'Explore Documentation',
-        'hero.cta_sponsor': 'Sponsor the Mission',
-        'impact.text': 'Proudly fiscally hosted by Open Source Collective. Your 501(c)(3) tax-deductible donations directly support open-source civil defense.',
-        'features.title': 'Why Batear?',
-        'feature.fft.title': 'Edge Audio AI',
-        'feature.fft.desc': 'FFT analysis and a tiny neural network run entirely on the ESP32-S3. No cloud round-trips \u2014 alerts within seconds.',
-        'feature.lora.title': 'Encrypted LoRa Alerts',
-        'feature.lora.desc': 'AES-128-GCM encrypted packets over LoRa sub-GHz. Designed for contested RF environments with anti-jamming resilience.',
-        'feature.ha.title': 'Home Assistant Ready',
-        'feature.ha.desc': 'MQTT auto-discovery means plug-and-play integration. Trigger automations, log events, and monitor your airspace from your dashboard.',
-        'feature.hw.title': 'Hardware Flexibility',
-        'feature.hw.desc': 'Supports Heltec WiFi LoRa 32 V3 out of the box, with a board abstraction layer ready for LILYGO PoE and other ESP32-S3 variants.',
-        'feature.hw.case': 'Community 3D-printable case for Heltec V3',
-        'field.badge': 'Active Field Testing',
-        'field.title': 'Proven Under Pressure',
-        'field.desc': 'Batear is being field-tested in collaboration with Ukrainian defense experts in active electronic warfare environments. Our partners\u2019 identities remain confidential for their safety.',
-        'footer.copyright': '\u00a9 2026 TN666. MIT License.',
-        'footer.osc': 'Fiscally hosted by Open Source Collective',
-        'press.title': 'Featured In',
-        'press.subtitle': 'What the community is saying about Batear.',
-        'press.hackaday.title': 'Acoustic Drone Detection On The Cheap With ESP32',
-        'press.hackaday.desc': 'A "retrovation" inspired by WWII-era acoustic aircraft detectors \u2014 edge-only processing at just $15 per node.',
-        'press.adafruit.title': 'A Sub-$15 Acoustic Drone Detector Using an ESP32-S3',
-        'press.adafruit.desc': 'Adafruit spotlights Batear as an accessible, open-source approach to drone detection for makers and civil defense.',
-        'press.hackster.title': 'The $15 "Ear" That Listens for Unwanted Drones',
-        'press.hackster.desc': 'Focusing on the efficiency of edge detection \u2014 no internet, no cloud, no subscription \u2014 suitable for off-grid deployments.',
-        'press.read': 'Read article',
-      },
-      zh: {
-        'case.badge': '社群設計',
-        'case.title': '自己列印外殼',
-        'case.desc': '適用 Heltec WiFi LoRa 32 V3 的 3D 列印外殼，附 OLED 視窗並保留按鍵操作。下載模型，自己列印一個。',
-        'case.by': '設計者',
-        'case.cta_makerworld': '在 MakerWorld 下載',
-        'case.cta_step': 'GitHub 上的 STEP 檔案',
-        'nav.features': '\u529f\u80fd\u7279\u9ede',
-        'nav.docs': '\u6587\u4ef6',
-        'nav.donate': '\u8d0a\u52a9',
-        'hero.headline': '\u70ba\u9632\u79a6\u800c\u751f\uff0c\u613f\u5b83\u6c38\u9060\u4e0d\u5fc5\u6d3e\u4e0a\u7528\u5834\u3002',
-        'hero.subheadline': '開源聲學無人機偵測系統，專為民防打造。即時防護，零雲端成本。',
-        'hero.cta_flasher': '線上燒錄器',
-        'hero.cta_docs': '\u63a2\u7d22\u6587\u4ef6',
-        'hero.cta_sponsor': '\u8d0a\u52a9\u6b64\u4efb\u52d9',
-        'impact.text': '由 Open Source Collective 提供財務託管。您的 501(c)(3) 免稅捐款直接支持開源民防技術。',
-        'features.title': '\u70ba\u4ec0\u9ebc\u9078\u64c7 Batear\uff1f',
-        'feature.fft.title': '\u908a\u7de3\u97f3\u8a0a AI',
-        'feature.fft.desc': 'FFT \u5206\u6790\u8207\u5c0f\u578b\u795e\u7d93\u7db2\u8def\u5b8c\u5168\u5728 ESP32-S3 \u4e0a\u904b\u884c\u3002\u7121\u9700\u96f2\u7aef\uff0c\u6578\u79d2\u5167\u767c\u51fa\u8b66\u5831\u3002',
-        'feature.lora.title': '\u52a0\u5bc6 LoRa \u8b66\u5831',
-        'feature.lora.desc': '\u900f\u904e LoRa \u6b21 GHz \u983b\u6bb5\u50b3\u8f38 AES-128-GCM \u52a0\u5bc6\u5c01\u5305\u3002\u5c08\u70ba\u722d\u8b70\u6027\u5c04\u983b\u74b0\u5883\u8a2d\u8a08\uff0c\u5177\u5099\u6297\u5e72\u64fe\u80fd\u529b\u3002',
-        'feature.ha.title': 'Home Assistant \u5c31\u7dd2',
-        'feature.ha.desc': 'MQTT \u81ea\u52d5\u767c\u73fe\uff0c\u5373\u63d2\u5373\u7528\u3002\u89f8\u767c\u81ea\u52d5\u5316\u3001\u8a18\u9304\u4e8b\u4ef6\uff0c\u5f9e\u5100\u8868\u677f\u76e3\u63a7\u60a8\u7684\u7a7a\u57df\u3002',
-        'feature.hw.title': '\u786c\u9ad4\u5f48\u6027',
-        'feature.hw.desc': '開箱即支援 Heltec WiFi LoRa 32 V3，並具備板級抽象層，可擴展至 LILYGO PoE 及其他 ESP32-S3 變體。',
-        'feature.hw.case': '社群設計的 Heltec V3 3D 列印外殼',
-        'field.badge': '\u5be6\u5730\u6e2c\u8a66\u4e2d',
-        'field.title': '\u7d93\u904e\u58d3\u529b\u9a57\u8b49',
-        'field.desc': 'Batear \u6b63\u8207\u70cf\u514b\u862d\u9632\u79a6\u5c08\u5bb6\u5408\u4f5c\uff0c\u5728\u6d3b\u8e8d\u7684\u96fb\u5b50\u6230\u74b0\u5883\u4e2d\u9032\u884c\u5be6\u5730\u6e2c\u8a66\u3002\u70ba\u4fdd\u8b77\u5408\u4f5c\u5925\u4f34\u7684\u5b89\u5168\uff0c\u5176\u8eab\u4efd\u4fdd\u5bc6\u3002',
-        'footer.copyright': '\u00a9 2026 TN666\u3002MIT \u6388\u6b0a\u3002',
-        'footer.osc': '\u7531 Open Source Collective \u63d0\u4f9b\u8ca1\u52d9\u8a17\u7ba1',
-        'press.title': '媒體報導',
-        'press.subtitle': '社群對 Batear 的評價。',
-        'press.hackaday.title': '用 ESP32 打造低成本聲學無人機偵測',
-        'press.hackaday.desc': '靈感源自二戰時期的聲學飛行器偵測器 — 每個節點僅需 15 美元的邊緣運算處理。',
-        'press.adafruit.title': '使用 ESP32-S3 的低於 15 美元聲學無人機偵測器',
-        'press.adafruit.desc': 'Adafruit 推薦 Batear 為開源、易取得的無人機偵測方案，適合自造者與民防用途。',
-        'press.hackster.title': '15 美元的「耳朵」偵聽不受歡迎的無人機',
-        'press.hackster.desc': '聚焦邊緣偵測的高效率 — 無需網路、無需雲端、無需訂閱 — 適用於離網部署。',
-        'press.read': '閱讀文章',
-      },
-      uk: {
-        'case.badge': 'Розробка спільноти',
-        'case.title': 'Надрукуйте власний корпус',
-        'case.desc': 'Корпус для Heltec WiFi LoRa 32 V3 для 3D-друку з вікном для OLED і доступом до кнопок. Завантажте модель і надрукуйте власний.',
-        'case.by': 'Автор',
-        'case.cta_makerworld': 'Завантажити на MakerWorld',
-        'case.cta_step': 'Файли STEP на GitHub',
-        'nav.features': '\u041c\u043e\u0436\u043b\u0438\u0432\u043e\u0441\u0442\u0456',
-        'nav.docs': '\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0456\u044f',
-        'nav.donate': '\u041f\u0456\u0434\u0442\u0440\u0438\u043c\u0430\u0442\u0438',
-        'hero.headline': '\u0421\u0442\u0432\u043e\u0440\u0435\u043d\u043e \u0434\u043b\u044f \u0437\u0430\u0445\u0438\u0441\u0442\u0443, \u0437 \u043d\u0430\u0434\u0456\u0454\u044e, \u0449\u043e \u0446\u0435 \u0441\u0442\u0430\u043d\u0435 \u043d\u0435\u043f\u043e\u0442\u0440\u0456\u0431\u043d\u0438\u043c.',
-        'hero.subheadline': '\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0430 \u0441\u0438\u0441\u0442\u0435\u043c\u0430 \u0430\u043a\u0443\u0441\u0442\u0438\u0447\u043d\u043e\u0433\u043e \u0432\u0438\u044f\u0432\u043b\u0435\u043d\u043d\u044f \u0434\u0440\u043e\u043d\u0456\u0432 \u0434\u043b\u044f \u0446\u0438\u0432\u0456\u043b\u044c\u043d\u043e\u0457 \u043e\u0431\u043e\u0440\u043e\u043d\u0438. \u0417\u0430\u0445\u0438\u0441\u0442 \u0443 \u0440\u0435\u0430\u043b\u044c\u043d\u043e\u043c\u0443 \u0447\u0430\u0441\u0456, \u043d\u0443\u043b\u044c \u0445\u043c\u0430\u0440\u043d\u0438\u0445 \u0432\u0438\u0442\u0440\u0430\u0442.',
-        'hero.cta_flasher': 'Web-\u043f\u0440\u043e\u0448\u0438\u0432\u0430\u0447',
-        'hero.cta_docs': '\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0456\u044e',
-        'hero.cta_sponsor': '\u041f\u0456\u0434\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043c\u0456\u0441\u0456\u044e',
-        'impact.text': '\u0424\u0456\u0441\u043a\u0430\u043b\u044c\u043d\u043e \u0440\u043e\u0437\u043c\u0456\u0449\u0435\u043d\u043e Open Source Collective. \u0412\u0430\u0448\u0456 \u043f\u043e\u0436\u0435\u0440\u0442\u0432\u0438 501(c)(3) \u0431\u0435\u0437\u043f\u043e\u0441\u0435\u0440\u0435\u0434\u043d\u044c\u043e \u043f\u0456\u0434\u0442\u0440\u0438\u043c\u0443\u044e\u0442\u044c \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0443 \u0446\u0438\u0432\u0456\u043b\u044c\u043d\u0443 \u043e\u0431\u043e\u0440\u043e\u043d\u0443.',
-        'features.title': '\u0427\u043e\u043c\u0443 Batear?',
-        'feature.fft.title': '\u0410\u0443\u0434\u0456\u043e-\u0428\u0406 \u043d\u0430 \u043f\u0440\u0438\u0441\u0442\u0440\u043e\u0457',
-        'feature.fft.desc': 'FFT-\u0430\u043d\u0430\u043b\u0456\u0437 \u0456 \u043d\u0435\u0432\u0435\u043b\u0438\u043a\u0430 \u043d\u0435\u0439\u0440\u043e\u043c\u0435\u0440\u0435\u0436\u0430 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c \u043f\u043e\u0432\u043d\u0456\u0441\u0442\u044e \u043d\u0430 ESP32-S3. \u0411\u0435\u0437 \u0445\u043c\u0430\u0440\u0438 \u2014 \u0441\u043f\u043e\u0432\u0456\u0449\u0435\u043d\u043d\u044f \u0437\u0430 \u043b\u0456\u0447\u0435\u043d\u0456 \u0441\u0435\u043a\u0443\u043d\u0434\u0438.',
-        'feature.lora.title': '\u0417\u0430\u0448\u0438\u0444\u0440\u043e\u0432\u0430\u043d\u0456 LoRa \u0441\u043f\u043e\u0432\u0456\u0449\u0435\u043d\u043d\u044f',
-        'feature.lora.desc': '\u0428\u0438\u0444\u0440\u043e\u0432\u0430\u043d\u0456 \u043f\u0430\u043a\u0435\u0442\u0438 AES-128-GCM \u0447\u0435\u0440\u0435\u0437 LoRa \u0441\u0443\u0431-\u0413\u0413\u0446. \u0420\u043e\u0437\u0440\u043e\u0431\u043b\u0435\u043d\u043e \u0434\u043b\u044f \u043a\u043e\u043d\u043a\u0443\u0440\u0435\u043d\u0442\u043d\u0438\u0445 \u0420\u0427-\u0441\u0435\u0440\u0435\u0434\u043e\u0432\u0438\u0449 \u0437 \u0441\u0442\u0456\u0439\u043a\u0456\u0441\u0442\u044e \u0434\u043e \u0433\u043b\u0443\u0448\u0456\u043d\u043d\u044f.',
-        'feature.ha.title': 'Home Assistant \u0433\u043e\u0442\u043e\u0432\u0438\u0439',
-        'feature.ha.desc': '\u0410\u0432\u0442\u043e\u0432\u0438\u044f\u0432\u043b\u0435\u043d\u043d\u044f MQTT \u2014 \u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0438\u0432 \u0456 \u043f\u0440\u0430\u0446\u044e\u0454. \u0417\u0430\u043f\u0443\u0441\u043a\u0430\u0439\u0442\u0435 \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0437\u0430\u0446\u0456\u0457, \u0444\u0456\u043a\u0441\u0443\u0439\u0442\u0435 \u043f\u043e\u0434\u0456\u0457 \u0442\u0430 \u0441\u043f\u043e\u0441\u0442\u0435\u0440\u0456\u0433\u0430\u0439\u0442\u0435 \u0437\u0430 \u043f\u043e\u0432\u0456\u0442\u0440\u044f\u043d\u0438\u043c \u043f\u0440\u043e\u0441\u0442\u043e\u0440\u043e\u043c.',
-        'feature.hw.title': '\u0413\u043d\u0443\u0447\u043a\u0456\u0441\u0442\u044c \u0430\u043f\u0430\u0440\u0430\u0442\u043d\u043e\u0433\u043e \u0437\u0430\u0431\u0435\u0437\u043f\u0435\u0447\u0435\u043d\u043d\u044f',
-        'feature.hw.desc': '\u041f\u0456\u0434\u0442\u0440\u0438\u043c\u0443\u0454 Heltec WiFi LoRa 32 V3 \u0437 \u043a\u043e\u0440\u043e\u0431\u043a\u0438, \u0437 \u0440\u0456\u0432\u043d\u0435\u043c \u0430\u0431\u0441\u0442\u0440\u0430\u043a\u0446\u0456\u0457 \u043f\u043b\u0430\u0442 \u0434\u043b\u044f LILYGO PoE \u0442\u0430 \u0456\u043d\u0448\u0438\u0445 \u0432\u0430\u0440\u0456\u0430\u043d\u0442\u0456\u0432 ESP32-S3.',
-        'feature.hw.case': '3D-друкований корпус для Heltec V3 від спільноти',
-        'field.badge': '\u0410\u043a\u0442\u0438\u0432\u043d\u0456 \u043f\u043e\u043b\u044c\u043e\u0432\u0456 \u0432\u0438\u043f\u0440\u043e\u0431\u0443\u0432\u0430\u043d\u043d\u044f',
-        'field.title': '\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u0435\u043d\u043e \u043f\u0456\u0434 \u0442\u0438\u0441\u043a\u043e\u043c',
-        'field.desc': 'Batear \u043f\u0440\u043e\u0445\u043e\u0434\u0438\u0442\u044c \u043f\u043e\u043b\u044c\u043e\u0432\u0456 \u0432\u0438\u043f\u0440\u043e\u0431\u0443\u0432\u0430\u043d\u043d\u044f \u0443 \u0441\u043f\u0456\u0432\u043f\u0440\u0430\u0446\u0456 \u0437 \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0438\u043c\u0438 \u0435\u043a\u0441\u043f\u0435\u0440\u0442\u0430\u043c\u0438 \u0437 \u043e\u0431\u043e\u0440\u043e\u043d\u0438 \u0432 \u0443\u043c\u043e\u0432\u0430\u0445 \u0430\u043a\u0442\u0438\u0432\u043d\u043e\u0457 \u0440\u0430\u0434\u0456\u043e\u0435\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u043e\u0457 \u0431\u043e\u0440\u043e\u0442\u044c\u0431\u0438. \u041e\u0441\u043e\u0431\u0438\u0441\u0442\u0456\u0441\u0442\u044c \u043f\u0430\u0440\u0442\u043d\u0435\u0440\u0456\u0432 \u0437\u0430\u043b\u0438\u0448\u0430\u0454\u0442\u044c\u0441\u044f \u043a\u043e\u043d\u0444\u0456\u0434\u0435\u043d\u0446\u0456\u0439\u043d\u043e\u044e \u0434\u043b\u044f \u0457\u0445\u043d\u044c\u043e\u0457 \u0431\u0435\u0437\u043f\u0435\u043a\u0438.',
-        'footer.copyright': '\u00a9 2026 TN666. \u041b\u0456\u0446\u0435\u043d\u0437\u0456\u044f MIT.',
-        'footer.osc': '\u0424\u0456\u0441\u043a\u0430\u043b\u044c\u043d\u043e \u0440\u043e\u0437\u043c\u0456\u0449\u0435\u043d\u043e Open Source Collective',
-        'press.title': '\u041f\u0440\u043e \u043d\u0430\u0441 \u043f\u0438\u0448\u0443\u0442\u044c',
-        'press.subtitle': '\u0429\u043e \u0441\u043f\u0456\u043b\u044c\u043d\u043e\u0442\u0430 \u043a\u0430\u0436\u0435 \u043f\u0440\u043e Batear.',
-        'press.hackaday.title': '\u0410\u043a\u0443\u0441\u0442\u0438\u0447\u043d\u0435 \u0432\u0438\u044f\u0432\u043b\u0435\u043d\u043d\u044f \u0434\u0440\u043e\u043d\u0456\u0432 \u043d\u0430 ESP32 \u0437\u0430 \u043a\u043e\u043f\u0456\u0439\u043a\u0438',
-        'press.hackaday.desc': '\u041d\u0430\u0442\u0445\u043d\u0435\u043d\u043d\u044f \u0430\u043a\u0443\u0441\u0442\u0438\u0447\u043d\u0438\u043c\u0438 \u0434\u0435\u0442\u0435\u043a\u0442\u043e\u0440\u0430\u043c\u0438 \u0447\u0430\u0441\u0456\u0432 \u0414\u0440\u0443\u0433\u043e\u0457 \u0441\u0432\u0456\u0442\u043e\u0432\u043e\u0457 \u2014 \u043e\u0431\u0440\u043e\u0431\u043a\u0430 \u043d\u0430 \u043f\u0440\u0438\u0441\u0442\u0440\u043e\u0457 \u0432\u0441\u044c\u043e\u0433\u043e \u0437\u0430 $15 \u0437\u0430 \u0432\u0443\u0437\u043e\u043b.',
-        'press.adafruit.title': '\u0410\u043a\u0443\u0441\u0442\u0438\u0447\u043d\u0438\u0439 \u0434\u0435\u0442\u0435\u043a\u0442\u043e\u0440 \u0434\u0440\u043e\u043d\u0456\u0432 \u043d\u0430 ESP32-S3 \u0437\u0430 \u043c\u0435\u043d\u0448\u0435 $15',
-        'press.adafruit.desc': 'Adafruit \u0432\u0438\u0434\u0456\u043b\u044f\u0454 Batear \u044f\u043a \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0438\u0439 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0438\u0439 \u043f\u0456\u0434\u0445\u0456\u0434 \u0434\u043e \u0432\u0438\u044f\u0432\u043b\u0435\u043d\u043d\u044f \u0434\u0440\u043e\u043d\u0456\u0432 \u0434\u043b\u044f \u043c\u0435\u0439\u043a\u0435\u0440\u0456\u0432 \u0442\u0430 \u0446\u0438\u0432\u0456\u043b\u044c\u043d\u043e\u0457 \u043e\u0431\u043e\u0440\u043e\u043d\u0438.',
-        'press.hackster.title': '\u0412\u0443\u0445\u043e \u0437\u0430 $15, \u0449\u043e \u0441\u043b\u0443\u0445\u0430\u0454 \u043d\u0435\u0431\u0430\u0436\u0430\u043d\u0456 \u0434\u0440\u043e\u043d\u0438',
-        'press.hackster.desc': '\u0410\u043a\u0446\u0435\u043d\u0442 \u043d\u0430 \u0435\u0444\u0435\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u0456 \u043f\u0435\u0440\u0438\u0444\u0435\u0440\u0456\u0439\u043d\u043e\u0433\u043e \u0432\u0438\u044f\u0432\u043b\u0435\u043d\u043d\u044f \u2014 \u0431\u0435\u0437 \u0456\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0443, \u0431\u0435\u0437 \u0445\u043c\u0430\u0440\u0438, \u0431\u0435\u0437 \u043f\u0456\u0434\u043f\u0438\u0441\u043a\u0438 \u2014 \u0456\u0434\u0435\u0430\u043b\u044c\u043d\u043e \u0434\u043b\u044f \u0430\u0432\u0442\u043e\u043d\u043e\u043c\u043d\u043e\u0433\u043e \u0440\u043e\u0437\u0433\u043e\u0440\u0442\u0430\u043d\u043d\u044f.',
-        'press.read': '\u0427\u0438\u0442\u0430\u0442\u0438 \u0441\u0442\u0430\u0442\u0442\u044e',
-      }
-    };
-
-    // ── Language Switcher ──
-    function setLanguage(lang) {
-      document.querySelectorAll('[data-i18n]').forEach(function(el) {
-        var key = el.getAttribute('data-i18n');
-        if (translations[lang] && translations[lang][key]) {
-          el.textContent = translations[lang][key];
-        }
-      });
-      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang;
-      localStorage.setItem('batear-lang', lang);
-      document.querySelectorAll('#lang-switcher, #lang-switcher-mobile').forEach(function(sel) {
-        sel.value = lang;
-      });
-    }
-
-    document.querySelectorAll('#lang-switcher, #lang-switcher-mobile').forEach(function(sel) {
-      sel.addEventListener('change', function(e) {
-        setLanguage(e.target.value);
-      });
-    });
-
-    var savedLang = localStorage.getItem('batear-lang');
-    var browserLang = navigator.language.toLowerCase();
-    var defaultLang = savedLang || (browserLang.startsWith('zh') ? 'zh' : browserLang.startsWith('uk') ? 'uk' : 'en');
-    setLanguage(defaultLang);
-
-    // ── Mobile Menu ──
-    var menuBtn = document.getElementById('mobile-menu-btn');
-    var mobileMenu = document.getElementById('mobile-menu');
-    menuBtn.addEventListener('click', function() {
-      mobileMenu.classList.toggle('hidden');
-      var icon = menuBtn.querySelector('[data-lucide]');
-      icon.setAttribute('data-lucide', mobileMenu.classList.contains('hidden') ? 'menu' : 'x');
-      lucide.createIcons();
-    });
-
-    // Close mobile menu when a link is clicked
-    mobileMenu.querySelectorAll('a').forEach(function(link) {
-      link.addEventListener('click', function() {
-        mobileMenu.classList.add('hidden');
-        var icon = menuBtn.querySelector('[data-lucide]');
-        icon.setAttribute('data-lucide', 'menu');
-        lucide.createIcons();
-      });
-    });
-
-    // ── Scroll Reveal ──
-    var revealObserver = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    document.querySelectorAll('.reveal').forEach(function(el) {
-      revealObserver.observe(el);
-    });
-
-    // ── Init Lucide ──
-    lucide.createIcons();
-  </script>
-
+<script>
+const text = {
+ "en": {
+  "nav.how": "How it works",
+  "nav.hardware": "Hardware",
+  "nav.docs": "Docs",
+  "nav.donate": "Donate",
+  "nav.menu": "Menu",
+  "hero.headline": "Built for defense, hoping it becomes unnecessary.",
+  "hero.sub": "Batear is an open-source device that listens for drones and sends an encrypted alert within seconds. No cloud, no subscription, about $15 in parts.",
+  "hero.flash": "Flash a board",
+  "hero.docs": "Read the docs",
+  "hear.title": "Every drone hums. Batear knows the tune.",
+  "hear.desc": "Spinning rotors leave a ladder of tones that hold steady while everything else comes and goes. A small neural network on the chip looks for that pattern, and learns to ignore the hum of fans and machines.",
+  "hear.cap": "Above: a real recording. A 4-inch FPV drone flies past the microphone, and each bright line is a rotor tone.",
+  "hear.range": "Range depends on the drone, the wind and the noise around it. Small drones beyond about 80 m are usually missed.",
+  "path.title": "From a sound in the sky to a light in your hall",
+  "path.1t": "Listen",
+  "path.1d": "A microphone and an ESP32-S3 analyse the sound on the spot. Audio is never sent to a cloud.",
+  "path.2t": "Relay",
+  "path.2d": "The alert travels over sub-GHz LoRa, encrypted with AES-128-GCM. Nodes pass it on, so sensors need no Wi-Fi.",
+  "path.3t": "Act",
+  "path.3d": "A gateway publishes it over MQTT. Home Assistant finds every sensor by itself, ready for your automations.",
+  "hw.title": "Pick a board",
+  "hw.desc": "Plug it in, open the web flasher, and choose what it should do. No toolchain needed.",
+  "hw.v3": "The usual choice. Runs as a sensor, relay or gateway.",
+  "hw.v4": "The same roles on the newer Heltec board.",
+  "hw.eth": "Wired Ethernet, with recording to an SD card.",
+  "case.title": "Give it a shell",
+  "case.desc": "A 3D-printable case for the Heltec V3, with a window for the display and access to the buttons.",
+  "case.by": "Designed by",
+  "case.mw": "Get it on MakerWorld",
+  "case.step": "STEP files on GitHub",
+  "press.title": "In the press",
+  "press.1": "Acoustic drone detection on the cheap with ESP32",
+  "press.2": "A sub-$15 acoustic drone detector using an ESP32-S3",
+  "press.3": "The $15 “ear” that listens for unwanted drones",
+  "give.title": "Keep it open",
+  "give.desc": "Batear is fiscally hosted by Open Source Collective, a 501(c)(6) nonprofit. Donations pay for hardware, testing and development.",
+  "give.cta": "Support Batear",
+  "give.code": "View the code",
+  "foot": "© 2026 TN666. MIT License.",
+  "lang": "Language",
+  "alt.case": "Two Batear devices, one black and one white, on a mossy log in a forest",
+  "hear.1t": "4-inch FPV drone",
+  "hear.1d": "A ladder of tones, bending together as the pilot changes speed.",
+  "hear.2t": "DJI Mini 4 Pro",
+  "hear.2d": "The same ladder, thinner and steadier, from 30 to 50 m away.",
+  "hear.3t": "Countryside, no drone",
+  "hear.3d": "Background noise and a single passing tone. No ladder."
+ },
+ "zh": {
+  "nav.how": "運作方式",
+  "nav.hardware": "硬體",
+  "nav.docs": "文件",
+  "nav.donate": "贊助",
+  "nav.menu": "選單",
+  "hero.headline": "為防禦而生，願它永遠不必派上用場。",
+  "hero.sub": "Batear 是開源的無人機聲音偵測器，聽見無人機後，幾秒內送出加密警報。不用雲端、不用訂閱，零件約 15 美元。",
+  "hero.flash": "開始燒錄",
+  "hero.docs": "閱讀文件",
+  "hear.title": "無人機都有自己的旋律，Batear 聽得出來。",
+  "hear.desc": "旋翼轉動時會留下一層層穩定的音，其他聲音則來來去去。晶片上的小型神經網路專門找出這種規律，也會學著忽略風扇和機器的嗡聲。",
+  "hear.cap": "上圖是真實錄音：一架 4 吋 FPV 無人機飛過麥克風，每一條亮線都是旋翼的聲音。",
+  "hear.range": "偵測距離取決於機型、風勢和環境噪音。小型無人機超過約 80 公尺，通常就聽不到了。",
+  "path.title": "從天上的聲音，到家裡的一盞燈",
+  "path.1t": "聆聽",
+  "path.1d": "麥克風和 ESP32-S3 在現場直接分析聲音，不會把錄音傳上雲端。",
+  "path.2t": "傳遞",
+  "path.2d": "警報以 AES-128-GCM 加密，經 LoRa 次 GHz 頻段送出。節點會互相轉送，感測器不需要 Wi-Fi。",
+  "path.3t": "行動",
+  "path.3d": "閘道透過 MQTT 發布警報，Home Assistant 會自動找到每個感測器，接著就能觸發自動化。",
+  "hw.title": "選一塊開發板",
+  "hw.desc": "接上電腦，打開線上燒錄器，選擇它要做什麼。不必安裝開發工具。",
+  "hw.v3": "最常用的選擇，可當感測器、中繼或閘道。",
+  "hw.v4": "新一代 Heltec 板，用途相同。",
+  "hw.eth": "有線乙太網路，可錄音到 SD 卡。",
+  "case.title": "替它穿上外殼",
+  "case.desc": "適用 Heltec V3 的 3D 列印外殼，留有螢幕視窗，也按得到按鍵。",
+  "case.by": "設計者",
+  "case.mw": "到 MakerWorld 下載",
+  "case.step": "GitHub 上的 STEP 檔",
+  "press.title": "媒體報導",
+  "press.1": "用 ESP32 打造低成本聲學無人機偵測",
+  "press.2": "用 ESP32-S3 做出不到 15 美元的聲學無人機偵測器",
+  "press.3": "15 美元的「耳朵」，專聽不速之客無人機",
+  "give.title": "讓它一直開源",
+  "give.desc": "Batear 由非營利組織 Open Source Collective（501(c)(6)）代管財務。捐款會用在硬體、測試和開發。",
+  "give.cta": "贊助 Batear",
+  "give.code": "查看程式碼",
+  "foot": "© 2026 TN666。MIT 授權。",
+  "lang": "語言",
+  "alt.case": "森林裡長滿青苔的木頭上，放著一黑一白兩台 Batear",
+  "hear.1t": "4 吋 FPV 無人機",
+  "hear.1d": "一層層的音，隨著油門一起起伏。",
+  "hear.2t": "DJI Mini 4 Pro",
+  "hear.2d": "同樣的層次，更細、更平穩，距離 30 到 50 公尺。",
+  "hear.3t": "鄉間，沒有無人機",
+  "hear.3d": "只有環境噪音和一道經過的聲音，沒有層次。"
+ },
+ "uk": {
+  "nav.how": "Як це працює",
+  "nav.hardware": "Обладнання",
+  "nav.docs": "Документація",
+  "nav.donate": "Підтримати",
+  "nav.menu": "Меню",
+  "hero.headline": "Створено для захисту, з надією, що це стане непотрібним.",
+  "hero.sub": "Batear — відкритий пристрій, який чує дрони й за лічені секунди надсилає зашифроване сповіщення. Без хмари, без підписки, деталі коштують близько $15.",
+  "hero.flash": "Прошити плату",
+  "hero.docs": "Документація",
+  "hear.title": "Кожен дрон гуде. Batear упізнає цей звук.",
+  "hear.desc": "Гвинти створюють низку стійких тонів, тоді як інші звуки з’являються і зникають. Невелика нейромережа на чипі шукає цей візерунок і вчиться не зважати на гудіння вентиляторів та машин.",
+  "hear.cap": "Вгорі — справжній запис: 4-дюймовий FPV-дрон пролітає повз мікрофон, і кожна яскрава лінія — тон гвинта.",
+  "hear.range": "Дальність залежить від дрона, вітру та навколишнього шуму. Малі дрони далі ніж приблизно 80 м зазвичай не чути.",
+  "path.title": "Від звуку в небі до світла у вашому домі",
+  "path.1t": "Слухає",
+  "path.1d": "Мікрофон і ESP32-S3 аналізують звук на місці. Аудіо ніколи не надсилається в хмару.",
+  "path.2t": "Передає",
+  "path.2d": "Сповіщення йде через LoRa (суб-ГГц) із шифруванням AES-128-GCM. Вузли передають його далі, тож датчикам не потрібен Wi-Fi.",
+  "path.3t": "Діє",
+  "path.3d": "Шлюз публікує його через MQTT. Home Assistant сам знаходить кожен датчик, готовий до ваших автоматизацій.",
+  "hw.title": "Оберіть плату",
+  "hw.desc": "Під’єднайте її, відкрийте веб-прошивач і виберіть, що вона робитиме. Інструменти розробника не потрібні.",
+  "hw.v3": "Звичний вибір. Працює як датчик, ретранслятор або шлюз.",
+  "hw.v4": "Ті самі ролі на новішій платі Heltec.",
+  "hw.eth": "Дротовий Ethernet і запис на SD-карту.",
+  "case.title": "Додайте корпус",
+  "case.desc": "Корпус для 3D-друку під Heltec V3 з вікном для екрана та доступом до кнопок.",
+  "case.by": "Автор",
+  "case.mw": "Завантажити на MakerWorld",
+  "case.step": "Файли STEP на GitHub",
+  "press.title": "Про нас пишуть",
+  "press.1": "Недороге акустичне виявлення дронів на ESP32",
+  "press.2": "Акустичний детектор дронів на ESP32-S3 дешевше $15",
+  "press.3": "«Вухо» за $15, що слухає небажані дрони",
+  "give.title": "Збережімо його відкритим",
+  "give.desc": "Фінансами Batear опікується неприбуткова організація Open Source Collective, 501(c)(6). Пожертви йдуть на обладнання, тестування та розробку.",
+  "give.cta": "Підтримати Batear",
+  "give.code": "Переглянути код",
+  "foot": "© 2026 TN666. Ліцензія MIT.",
+  "lang": "Мова",
+  "alt.case": "Два пристрої Batear, чорний і білий, на замшілій колоді в лісі",
+  "hear.1t": "4-дюймовий FPV-дрон",
+  "hear.1d": "Низка тонів, що вигинаються разом, коли пілот змінює швидкість.",
+  "hear.2t": "DJI Mini 4 Pro",
+  "hear.2d": "Та сама низка, тонша й рівніша, з відстані 30–50 м.",
+  "hear.3t": "Сільська місцевість, без дрона",
+  "hear.3d": "Фоновий шум і один тон, що проходить повз. Низки немає."
+ }
+};
+const lang = document.getElementById('lang'), menu = document.getElementById('menu');
+function setLanguage(l) {
+  if (!text[l]) l = 'en';
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = text[l][el.dataset.i18n];
+  document.getElementById('photo').alt = text[l]['alt.case'];
+  lang.setAttribute('aria-label', text[l].lang);
+  document.documentElement.lang = l === 'zh' ? 'zh-Hant' : l;
+  lang.value = l;
+}
+let saved = null;
+try { saved = localStorage.getItem('batear-lang'); } catch (e) {}
+const nav = navigator.language.toLowerCase();
+setLanguage(saved || (nav.startsWith('zh') ? 'zh' : nav.startsWith('uk') ? 'uk' : 'en'));
+lang.addEventListener('change', () => {
+  setLanguage(lang.value);
+  try { localStorage.setItem('batear-lang', lang.value); } catch (e) {}
+});
+menu.addEventListener('click', e => { if (e.target.tagName === 'A') menu.open = false; });
+</script>
 </body>
 </html>
