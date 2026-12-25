@@ -11,125 +11,130 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.batear.io/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c160e">
+<meta name="theme-color" content="#061114">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap">
 <style>
-:root{--forest:#0c160e;--moss:#1d2f1f;--bone:#e9e7dc;--ink:#142018;--soft:#4d5a4f;--mist:#b9c4b6;--oled:#7cc8ff}
+:root{--deep:#061114;--sea:#0a262c;--teal:#18626f;--glow:#62c2de;--ice:#eefafa;--mist:#a5c0c4;--line:rgba(98,194,222,.28)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{margin:0;background:var(--forest);color:var(--bone);font:17px/1.6 Onest,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--deep);color:var(--ice);font:17px/1.6 Onest,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--oled);outline-offset:4px;border-radius:4px}
-h1,h2,h3,p{margin:0}
-h1,h2{font-weight:500;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
-h1{font-size:clamp(38px,5vw,68px)}
-h2{font-size:clamp(32px,4vw,52px)}
+:focus-visible{outline:2px solid var(--glow);outline-offset:4px;border-radius:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-weight:500;line-height:1.06;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,84px)}
+h2{font-size:clamp(32px,4.2vw,56px)}
 h3{font-size:24px;font-weight:500;line-height:1.25;letter-spacing:-.01em}
 :lang(zh-Hant) :is(h1,h2,h3){letter-spacing:0;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
-:lang(zh-Hant) h1{font-size:clamp(28px,3.7vw,52px)}
+:lang(zh-Hant) h1{font-size:clamp(28px,5vw,70px)}
 :lang(zh-Hant) h2{font-size:clamp(28px,3.4vw,46px)}
-:lang(uk) h1{font-size:clamp(34px,4.2vw,56px)}
+:lang(uk) h1{font-size:clamp(34px,5.2vw,72px)}
 .wrap{width:min(1240px,100% - clamp(40px,8vw,120px));margin-inline:auto}
 .band{padding-block:clamp(72px,10vw,144px)}
-.light{background:var(--bone);color:var(--ink)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,6vw,96px);align-items:end}
+.two>p{color:var(--mist);font-size:18px}
 
-header{position:absolute;inset:0 0 auto;z-index:2;background:linear-gradient(rgba(8,16,10,.82),rgba(8,16,10,.5) 60%,transparent)}
+header{position:absolute;inset:0 0 auto;z-index:2}
 header .wrap{display:flex;align-items:center;gap:32px;height:88px}
 .logo{display:flex;align-items:center;gap:12px;margin-right:auto;font-size:21px;font-weight:600;text-decoration:none}
-.logo img{width:34px;height:34px;filter:brightness(0) invert(.93) sepia(.1)}
+.logo img{width:34px;height:34px;filter:brightness(0) invert(1)}
 nav{display:flex;gap:30px;font-size:15px}
-nav a{text-decoration:none;color:var(--bone);padding-block:10px}
-nav a:hover{color:var(--oled)}
-select{appearance:none;background:rgba(12,22,14,.55);color:var(--bone);border:1px solid rgba(233,231,220,.35);border-radius:99px;font:inherit;font-size:16px;height:44px;padding:0 38px 0 18px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23e9e7dc' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:11px}
-select option{background:var(--forest);color:var(--bone)}
+nav a{text-decoration:none;padding-block:10px}
+nav a:hover{color:var(--glow)}
+select{appearance:none;background:transparent;color:var(--ice);border:1px solid rgba(238,250,250,.35);border-radius:99px;font:inherit;font-size:16px;height:44px;padding:0 38px 0 18px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23eefafa' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:11px}
+select option{background:var(--deep);color:var(--ice)}
 details{display:none}
-
-.hero{position:relative;min-height:min(860px,100svh);display:grid;align-items:end;background:var(--forest)}
-.hero picture{position:absolute;inset:0 0 0 auto;width:62%}
-.hero picture img{width:100%;height:100%;object-fit:cover;object-position:50% 82%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
-.hero .wrap{position:relative;padding-block:140px clamp(48px,7vw,88px)}
-.hero .copy{max-width:590px}
-.hero p{margin-top:26px;max-width:500px;font-size:19px;color:#d3d8cc}
+.hero{position:relative;height:min(900px,100svh);min-height:660px;overflow:hidden}
+.hero .strip{position:absolute;left:0;bottom:0;height:68%;width:max(230vw,2400px);max-width:none;object-fit:fill;animation:drift 80s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(calc(100vw - 100%))}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--deep) 32%,rgba(6,17,20,.72) 52%,rgba(6,17,20,0) 74%,rgba(6,17,20,0) 86%,var(--deep))}
+.hero .wrap{position:relative;z-index:1;padding-top:clamp(128px,17svh,176px)}
+.hero h1{max-width:12.5em}
+.hero .sub{display:flex;flex-wrap:wrap;gap:28px 64px;align-items:center;margin-top:28px}
+.hero .sub p{flex:1 1 380px;max-width:560px;font-size:19px;color:#cfe3e5}
+.hero .sub .acts{margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 28px;border-radius:99px;border:1px solid currentColor;font-weight:500;text-decoration:none;transition:background-color .2s,color .2s}
-.btn:hover{background:rgba(233,231,220,.14)}
-.light .btn:hover{background:rgba(20,32,24,.08)}
-.btn.main{background:var(--bone);border-color:var(--bone);color:var(--ink)}
-.btn.main:hover{background:#fff}
-.light .btn.main{background:var(--ink);border-color:var(--ink);color:var(--bone)}
-.light .btn.main:hover{background:var(--moss)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 28px;border-radius:99px;border:1px solid rgba(238,250,250,.55);font-weight:500;text-decoration:none;transition:background-color .2s}
+.btn:hover{background:rgba(98,194,222,.16)}
+.btn.main{background:var(--glow);border-color:var(--glow);color:var(--deep)}
+.btn.main:hover{background:#8ad6ec}
+.cap{width:min(1240px,100% - clamp(40px,8vw,120px));margin:20px auto 0;font-size:15px;color:var(--mist)}
 
-.hear .top{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,6vw,96px);align-items:end}
-.hear .top p{color:var(--mist);font-size:18px}
-.hear figure{margin:clamp(40px,6vw,72px) 0 0}
-.hear figure img{width:100%;height:clamp(260px,38vw,600px);object-fit:cover}
-.hear figcaption{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(12px,6vw,96px);margin-top:22px;font-size:15px;color:var(--mist)}
+.heard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:clamp(40px,6vw,72px)}
+.heard img{width:100%;height:auto;aspect-ratio:25/16;object-fit:cover}
+.heard h3{margin-top:22px}
+.heard p{margin-top:6px;color:var(--mist);font-size:16px}
+.range{margin-top:clamp(36px,4vw,56px);padding-top:22px;border-top:1px solid var(--line);color:var(--mist)}
 
-.path ol{list-style:none;margin:clamp(44px,6vw,80px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
-.path svg{display:block;width:100%;height:150px;margin-bottom:26px;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.path .f{fill:var(--ink);stroke:none}.path .o{fill:var(--oled);stroke:none}
-.path li p{margin-top:10px;color:var(--soft)}
+.path{background:var(--sea)}
 .path h2{max-width:15em}
+.path ol{list-style:none;margin:clamp(44px,6vw,80px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+.path svg{display:block;width:100%;height:150px;margin-bottom:26px;fill:none;stroke:var(--ice);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.path .f{fill:var(--ice);stroke:none}.path .o{fill:var(--glow);stroke:none}
+.path li p{margin-top:10px;color:var(--mist)}
 
-.hw{background:var(--moss)}
 .hw .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(36px,7vw,112px);align-items:start}
 .hw p{color:var(--mist)}
 .hw h2+p{margin-top:20px;font-size:18px;max-width:26em}
-.hw dl{margin:0;border-bottom:1px solid rgba(233,231,220,.22)}
-.hw dl div{padding-block:26px;border-top:1px solid rgba(233,231,220,.22)}
+.hw dl{margin:0;border-bottom:1px solid var(--line)}
+.hw dl div{padding-block:26px;border-top:1px solid var(--line)}
 .hw dt{font-size:24px;line-height:1.3}
 .hw dd{margin:6px 0 0;color:var(--mist)}
 
-.case{display:grid;grid-template-columns:1.25fr 1fr;align-items:stretch}
-.case>div:first-child{overflow:hidden;min-height:clamp(320px,46vw,640px);background:url(case.jpg) 86% 64%/160% auto}
-.case>div:last-child{padding:clamp(48px,7vw,112px) clamp(20px,6vw,96px);align-self:center}
-.case p{margin-top:20px;color:var(--soft)}
+.case{background:var(--sea)}
+.case .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(36px,7vw,112px);align-items:center}
+.case img{width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;object-position:50% 74%}
+.case p{margin-top:20px;color:var(--mist)}
 .case h2+p{font-size:18px}
 
-.press a{display:grid;grid-template-columns:11em 1fr auto;gap:8px 32px;align-items:baseline;padding-block:28px;border-top:1px solid rgba(233,231,220,.22);text-decoration:none;font-size:clamp(19px,2vw,24px);line-height:1.35}
-.press a:last-child{border-bottom:1px solid rgba(233,231,220,.22)}
+.press a{display:grid;grid-template-columns:11em 1fr auto;gap:8px 32px;align-items:baseline;padding-block:28px;border-top:1px solid var(--line);text-decoration:none;font-size:clamp(19px,2vw,24px);line-height:1.35}
+.press a:last-child{border-bottom:1px solid var(--line)}
 .press b{font-size:17px;font-weight:500;color:var(--mist)}
 .press i{font-style:normal;color:var(--mist)}
-.press a:hover,.press a:hover i{color:var(--oled)}
+.press a:hover,.press a:hover i{color:var(--glow)}
 .press h2{margin-bottom:clamp(32px,4vw,56px)}
 
-.give{background:var(--oled);color:var(--forest)}
-.give .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,6vw,96px);align-items:end}
+.give{background:var(--glow);color:var(--deep)}
 .give p{font-size:18px}
-.give .btn.main{background:var(--forest);border-color:var(--forest);color:var(--bone)}
-.give .btn.main:hover{background:var(--moss)}
+.give .btn{border-color:var(--deep)}
+.give .btn:hover{background:rgba(6,17,20,.1)}
+.give .btn.main{background:var(--deep);border-color:var(--deep);color:var(--ice)}
+.give .btn.main:hover{background:var(--sea)}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding-block:40px;font-size:15px;color:var(--mist)}
 footer .wrap p{margin-right:auto}
 footer .wrap div{display:flex;gap:8px;margin-right:-11px}
 footer a{display:grid;place-items:center;width:44px;height:44px}
 footer svg{width:21px;height:21px;fill:currentColor}
-footer a:hover{color:var(--oled)}
+footer a:hover{color:var(--glow)}
 
 @media(max-width:1080px){
 header .wrap{height:72px;gap:12px}
 header nav{display:none}
 details{display:block}
-summary{list-style:none;cursor:pointer;height:44px;padding:0 18px;display:flex;align-items:center;border:1px solid rgba(233,231,220,.35);border-radius:99px;background:rgba(12,22,14,.55);font-size:16px}
+summary{list-style:none;cursor:pointer;height:44px;padding:0 18px;display:flex;align-items:center;border:1px solid rgba(238,250,250,.35);border-radius:99px;font-size:16px}
 summary::-webkit-details-marker{display:none}
-details[open] div{position:absolute;left:0;right:0;top:72px;display:grid;padding:12px clamp(20px,4vw,60px) 24px;background:var(--forest);font-size:20px}
-details div a{padding-block:12px;text-decoration:none;border-bottom:1px solid rgba(233,231,220,.15)}
-.hero{display:block;min-height:0}
-.hero picture{position:static;display:block;width:100%;height:min(56svh,480px)}
-.hero picture img{object-position:50% 78%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
-.hero .wrap{padding-block:20px 72px}
-.hero p{font-size:18px}
-.hear .top,.hear figcaption,.hw .wrap,.give .wrap,.case{grid-template-columns:minmax(0,1fr)}
-.path ol{grid-template-columns:minmax(0,1fr);gap:52px}
+details[open] div{position:absolute;left:0;right:0;top:72px;display:grid;padding:12px clamp(20px,4vw,60px) 24px;background:var(--deep);font-size:20px}
+details div a{padding-block:12px;text-decoration:none;border-bottom:1px solid var(--line)}
+}
+@media(max-width:860px){
+.hero{height:auto;min-height:0;padding-bottom:min(46svh,380px)}
+.hero .strip{height:min(56svh,460px);width:1700px}
+.hero::after{background:linear-gradient(var(--deep) calc(100% - min(56svh,460px)),rgba(6,17,20,0) calc(100% - min(34svh,280px)),rgba(6,17,20,0) 94%,var(--deep))}
+.hero .wrap{padding-top:112px}
+.hero .sub p{font-size:18px;flex-basis:100%}
+.hero .sub .acts{width:100%}
+.two,.hw .wrap,.case .wrap,.heard,.path ol{grid-template-columns:minmax(0,1fr)}
+.heard{gap:40px}.heard img{aspect-ratio:2/1}
+.path ol{gap:52px}
 .path svg{height:130px;width:auto;margin-bottom:18px}
 .press a{grid-template-columns:1fr auto}.press b{grid-column:1/-1}
 }
-@media(min-width:600px) and (max-width:1080px){.hero picture{height:560px}.hero picture img{object-position:50% 66%}}
-@media(max-width:480px){.btn{width:100%}footer .wrap div{margin-left:-11px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:480px){.btn{width:100%}header .wrap{gap:8px;width:calc(100% - 32px)}select{padding:0 30px 0 14px;background-position:right 12px center;font-size:15px}summary{padding:0 14px;font-size:15px}.logo{gap:8px;font-size:19px}footer .wrap div{margin-left:-11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -142,20 +147,21 @@ details div a{padding-block:12px;text-decoration:none;border-bottom:1px solid rg
 
 <main>
 <section class="hero">
-<picture><img src="case.jpg" width="896" height="1195" fetchpriority="high" id="photo" alt="Two Batear devices, one black and one white, on a mossy log in a forest"></picture>
-<div class="wrap"><div class="copy">
+<img class="strip" src="flyby.webp" width="3600" height="1000" fetchpriority="high" alt="">
+<div class="wrap">
 <h1 data-i18n="hero.headline">Built for defense, hoping it becomes unnecessary.</h1>
-<p data-i18n="hero.sub">Batear is an open-source device that listens for drones and sends an encrypted alert within seconds. No cloud, no subscription, about $15 in parts.</p>
-<div class="acts"><a class="btn main" href="https://docs.batear.io/flasher/" data-i18n="hero.flash">Flash a board</a><a class="btn" href="https://docs.batear.io" data-i18n="hero.docs">Read the docs</a></div>
-</div></div>
+<div class="sub"><p data-i18n="hero.sub">Batear is an open-source device that listens for drones and sends an encrypted alert within seconds. No cloud, no subscription, about $15 in parts.</p><div class="acts"><a class="btn main" href="https://docs.batear.io/flasher/" data-i18n="hero.flash">Flash a board</a><a class="btn" href="https://docs.batear.io" data-i18n="hero.docs">Read the docs</a></div></div>
+</div>
 </section>
+<p class="cap" data-i18n="hear.cap">Above: a real recording. A 4-inch FPV drone flies past the microphone, and each bright line is a rotor tone.</p>
 
-<section class="hear band" id="how">
-<div class="wrap top"><h2 data-i18n="hear.title">Every drone hums. Batear knows the tune.</h2><p data-i18n="hear.desc">Spinning rotors leave a ladder of tones that hold steady while everything else comes and goes. A small neural network on the chip looks for that pattern, and learns to ignore the hum of fans and machines.</p></div>
-<figure><img src="flyby.jpg" width="1920" height="680" loading="lazy" alt=""><figcaption class="wrap"><span data-i18n="hear.cap">A real recording: a 4-inch FPV drone passing the microphone, 12 seconds, up to 5 kHz. Each bright line is a rotor tone.</span><span data-i18n="hear.range">Range depends on the drone, the wind and the noise around it. Small drones beyond about 80 m are usually missed.</span></figcaption></figure>
-</section>
+<section class="band" id="how"><div class="wrap">
+<div class="two"><h2 data-i18n="hear.title">Every drone hums. Batear knows the tune.</h2><p data-i18n="hear.desc">Spinning rotors leave a ladder of tones that hold steady while everything else comes and goes. A small neural network on the chip looks for that pattern, and learns to ignore the hum of fans and machines.</p></div>
+<div class="heard"><figure><img src="heard-fpv.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.1t">4-inch FPV drone</h3><p data-i18n="hear.1d">A ladder of tones, bending together as the pilot changes speed.</p></figure><figure><img src="heard-mini.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.2t">DJI Mini 4 Pro</h3><p data-i18n="hear.2d">The same ladder, thinner and steadier, from 30 to 50 m away.</p></figure><figure><img src="heard-none.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.3t">Countryside, no drone</h3><p data-i18n="hear.3d">Background noise and a single passing tone. No ladder.</p></figure></div>
+<p class="range" data-i18n="hear.range">Range depends on the drone, the wind and the noise around it. Small drones beyond about 80 m are usually missed.</p>
+</div></section>
 
-<section class="path light band"><div class="wrap">
+<section class="path band"><div class="wrap">
 <h2 data-i18n="path.title">From a sound in the sky to a light in your hall</h2>
 <ol>
 <li><svg viewBox="0 0 320 150" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="M14 58h52M106 58h52M40 58v14M132 58v14M40 72q46-20 92 0l-12 18H52z"/><path class="f" d="M74 82h24v12H74z"/><path d="M186 50q14 25 0 50M208 38q22 37 0 74M230 26q30 49 0 98"/><rect x="268" y="42" width="42" height="66" rx="8"/><circle class="o" cx="289" cy="64" r="8"/></svg><h3 data-i18n="path.1t">Listen</h3><p data-i18n="path.1d">A microphone and an ESP32-S3 analyse the sound on the spot. Audio is never sent to a cloud.</p></li>
@@ -168,15 +174,15 @@ details div a{padding-block:12px;text-decoration:none;border-bottom:1px solid rg
 <dl><div><dt>Heltec WiFi LoRa 32 V3</dt><dd data-i18n="hw.v3">The usual choice. Runs as a sensor, relay or gateway.</dd></div><div><dt>Heltec WiFi LoRa 32 V4</dt><dd data-i18n="hw.v4">The same roles on the newer Heltec board.</dd></div><div><dt>LILYGO T-ETH-Lite S3</dt><dd data-i18n="hw.eth">Wired Ethernet, with recording to an SD card.</dd></div></dl>
 </div></section>
 
-<section class="case light" id="case"><div></div><div>
+<section class="case band" id="case"><div class="wrap"><div>
 <h2 data-i18n="case.title">Give it a shell</h2><p data-i18n="case.desc">A 3D-printable case for the Heltec V3, with a window for the display and access to the buttons.</p>
 <p><span data-i18n="case.by">Designed by</span> <a href="https://github.com/nelson8588x2" target="_blank" rel="noopener">@nelson8588x2</a></p>
 <div class="acts"><a class="btn main" href="https://makerworld.com/en/models/3581398-batear-case" target="_blank" rel="noopener" data-i18n="case.mw">Get it on MakerWorld</a><a class="btn" href="https://github.com/nelson8588x2/batear-case" target="_blank" rel="noopener" data-i18n="case.step">STEP files on GitHub</a></div>
-</div></section>
+</div><img id="photo" src="case-tone.webp" width="896" height="1195" loading="lazy" alt="Two Batear devices, one black and one white, on a mossy log in a forest"></div></section>
 
 <section class="press band"><div class="wrap"><h2 data-i18n="press.title">In the press</h2><a href="https://hackaday.com/2026/03/23/acoustic-drone-detection-on-the-cheap-with-esp32/" target="_blank" rel="noopener"><b>Hackaday</b><span data-i18n="press.1">Acoustic drone detection on the cheap with ESP32</span><i aria-hidden="true">↗</i></a><a href="https://blog.adafruit.com/2026/03/24/batear-a-sub-15-acoustic-drone-detector-using-an-esp32-s3/" target="_blank" rel="noopener"><b>Adafruit</b><span data-i18n="press.2">A sub-$15 acoustic drone detector using an ESP32-S3</span><i aria-hidden="true">↗</i></a><a href="https://www.hackster.io/news/the-15-ear-that-listens-for-unwanted-drones-b5f44e5b23b5" target="_blank" rel="noopener"><b>Hackster.io</b><span data-i18n="press.3">The $15 “ear” that listens for unwanted drones</span><i aria-hidden="true">↗</i></a></div></section>
 
-<section class="give band"><div class="wrap"><h2 data-i18n="give.title">Keep it open</h2><div><p data-i18n="give.desc">Batear is fiscally hosted by Open Source Collective, a 501(c)(6) nonprofit. Donations pay for hardware, testing and development.</p><div class="acts"><a class="btn main" href="https://opencollective.com/batear" data-i18n="give.cta">Support Batear</a><a class="btn" href="https://github.com/batear-io/batear" target="_blank" rel="noopener" data-i18n="give.code">View the code</a></div></div></div></section>
+<section class="give band"><div class="wrap two"><h2 data-i18n="give.title">Keep it open</h2><div><p data-i18n="give.desc">Batear is fiscally hosted by Open Source Collective, a 501(c)(6) nonprofit. Donations pay for hardware, testing and development.</p><div class="acts"><a class="btn main" href="https://opencollective.com/batear" data-i18n="give.cta">Support Batear</a><a class="btn" href="https://github.com/batear-io/batear" target="_blank" rel="noopener" data-i18n="give.code">View the code</a></div></div></div></section>
 </main>
 
 <footer><div class="wrap"><p data-i18n="foot">© 2026 TN666. MIT License.</p><div><a href="https://github.com/batear-io/batear" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg></a><a href="https://x.com/TheBatear" target="_blank" rel="noopener" aria-label="X (Twitter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://www.linkedin.com/company/batear" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a><a href="https://discord.gg/ZgUz2v5r8e" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a></div></div></footer>
@@ -195,7 +201,7 @@ const text = {
   "hero.docs": "Read the docs",
   "hear.title": "Every drone hums. Batear knows the tune.",
   "hear.desc": "Spinning rotors leave a ladder of tones that hold steady while everything else comes and goes. A small neural network on the chip looks for that pattern, and learns to ignore the hum of fans and machines.",
-  "hear.cap": "A real recording: a 4-inch FPV drone passing the microphone, 12 seconds, up to 5 kHz. Each bright line is a rotor tone.",
+  "hear.cap": "Above: a real recording. A 4-inch FPV drone flies past the microphone, and each bright line is a rotor tone.",
   "hear.range": "Range depends on the drone, the wind and the noise around it. Small drones beyond about 80 m are usually missed.",
   "path.title": "From a sound in the sky to a light in your hall",
   "path.1t": "Listen",
@@ -224,7 +230,13 @@ const text = {
   "give.code": "View the code",
   "foot": "© 2026 TN666. MIT License.",
   "lang": "Language",
-  "alt.case": "Two Batear devices, one black and one white, on a mossy log in a forest"
+  "alt.case": "Two Batear devices, one black and one white, on a mossy log in a forest",
+  "hear.1t": "4-inch FPV drone",
+  "hear.1d": "A ladder of tones, bending together as the pilot changes speed.",
+  "hear.2t": "DJI Mini 4 Pro",
+  "hear.2d": "The same ladder, thinner and steadier, from 30 to 50 m away.",
+  "hear.3t": "Countryside, no drone",
+  "hear.3d": "Background noise and a single passing tone. No ladder."
  },
  "zh": {
   "nav.how": "運作方式",
@@ -238,7 +250,7 @@ const text = {
   "hero.docs": "閱讀文件",
   "hear.title": "無人機都有自己的旋律，Batear 聽得出來。",
   "hear.desc": "旋翼轉動時會留下一層層穩定的音，其他聲音則來來去去。晶片上的小型神經網路專門找出這種規律，也會學著忽略風扇和機器的嗡聲。",
-  "hear.cap": "真實錄音：一架 4 吋 FPV 無人機飛過麥克風，共 12 秒，最高到 5 kHz。每一條亮線都是旋翼的聲音。",
+  "hear.cap": "上圖是真實錄音：一架 4 吋 FPV 無人機飛過麥克風，每一條亮線都是旋翼的聲音。",
   "hear.range": "偵測距離取決於機型、風勢和環境噪音。小型無人機超過約 80 公尺，通常就聽不到了。",
   "path.title": "從天上的聲音，到家裡的一盞燈",
   "path.1t": "聆聽",
@@ -267,7 +279,13 @@ const text = {
   "give.code": "查看程式碼",
   "foot": "© 2026 TN666。MIT 授權。",
   "lang": "語言",
-  "alt.case": "森林裡長滿青苔的木頭上，放著一黑一白兩台 Batear"
+  "alt.case": "森林裡長滿青苔的木頭上，放著一黑一白兩台 Batear",
+  "hear.1t": "4 吋 FPV 無人機",
+  "hear.1d": "一層層的音，隨著油門一起起伏。",
+  "hear.2t": "DJI Mini 4 Pro",
+  "hear.2d": "同樣的層次，更細、更平穩，距離 30 到 50 公尺。",
+  "hear.3t": "鄉間，沒有無人機",
+  "hear.3d": "只有環境噪音和一道經過的聲音，沒有層次。"
  },
  "uk": {
   "nav.how": "Як це працює",
@@ -281,7 +299,7 @@ const text = {
   "hero.docs": "Документація",
   "hear.title": "Кожен дрон гуде. Batear упізнає цей звук.",
   "hear.desc": "Гвинти створюють низку стійких тонів, тоді як інші звуки з’являються і зникають. Невелика нейромережа на чипі шукає цей візерунок і вчиться не зважати на гудіння вентиляторів та машин.",
-  "hear.cap": "Справжній запис: 4-дюймовий FPV-дрон пролітає повз мікрофон, 12 секунд, до 5 кГц. Кожна яскрава лінія — тон гвинта.",
+  "hear.cap": "Вгорі — справжній запис: 4-дюймовий FPV-дрон пролітає повз мікрофон, і кожна яскрава лінія — тон гвинта.",
   "hear.range": "Дальність залежить від дрона, вітру та навколишнього шуму. Малі дрони далі ніж приблизно 80 м зазвичай не чути.",
   "path.title": "Від звуку в небі до світла у вашому домі",
   "path.1t": "Слухає",
@@ -310,7 +328,13 @@ const text = {
   "give.code": "Переглянути код",
   "foot": "© 2026 TN666. Ліцензія MIT.",
   "lang": "Мова",
-  "alt.case": "Два пристрої Batear, чорний і білий, на замшілій колоді в лісі"
+  "alt.case": "Два пристрої Batear, чорний і білий, на замшілій колоді в лісі",
+  "hear.1t": "4-дюймовий FPV-дрон",
+  "hear.1d": "Низка тонів, що вигинаються разом, коли пілот змінює швидкість.",
+  "hear.2t": "DJI Mini 4 Pro",
+  "hear.2d": "Та сама низка, тонша й рівніша, з відстані 30–50 м.",
+  "hear.3t": "Сільська місцевість, без дрона",
+  "hear.3d": "Фоновий шум і один тон, що проходить повз. Низки немає."
  }
 };
 const lang = document.getElementById('lang'), menu = document.getElementById('menu');
