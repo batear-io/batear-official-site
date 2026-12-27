@@ -70,6 +70,13 @@ details{display:none}
 .heard p{margin-top:6px;color:var(--mist);font-size:16px}
 .range{margin-top:clamp(36px,4vw,56px);padding-top:22px;border-top:1px solid var(--line);color:var(--mist)}
 
+.share{padding-top:0}
+.share .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(36px,7vw,112px);align-items:center}
+.share p{margin-top:20px;color:var(--mist);font-size:18px}
+.slot{display:grid;place-items:center;aspect-ratio:2/1;padding:20px;border:1.5px dashed var(--glow);color:var(--glow);font-size:clamp(20px,2vw,26px);text-align:center;text-decoration:none;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 12.5%) 0 -1px;transition:background-color .2s}
+.slot span{padding:6px 18px;background:var(--deep)}
+.slot:hover{background-color:rgba(98,194,222,.12)}
+
 .path{background:var(--sea)}
 .path h2{max-width:15em}
 .path ol{list-style:none;margin:clamp(44px,6vw,80px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
@@ -127,7 +134,7 @@ details div a{padding-block:12px;text-decoration:none;border-bottom:1px solid va
 .hero .wrap{padding-top:112px}
 .hero .sub p{font-size:18px;flex-basis:100%}
 .hero .sub .acts{width:100%}
-.two,.hw .wrap,.case .wrap,.heard,.path ol{grid-template-columns:minmax(0,1fr)}
+.two,.hw .wrap,.case .wrap,.share .wrap,.heard,.path ol{grid-template-columns:minmax(0,1fr)}
 .heard{gap:40px}.heard img{aspect-ratio:2/1}
 .path ol{gap:52px}
 .path svg{height:130px;width:auto;margin-bottom:18px}
@@ -159,6 +166,11 @@ details div a{padding-block:12px;text-decoration:none;border-bottom:1px solid va
 <div class="two"><h2 data-i18n="hear.title">Every drone hums. Batear knows the tune.</h2><p data-i18n="hear.desc">Spinning rotors leave a ladder of tones that hold steady while everything else comes and goes. A small neural network on the chip looks for that pattern, and learns to ignore the hum of fans and machines.</p></div>
 <div class="heard"><figure><img src="heard-fpv.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.1t">4-inch FPV drone</h3><p data-i18n="hear.1d">A ladder of tones, bending together as the pilot changes speed.</p></figure><figure><img src="heard-mini.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.2t">DJI Mini 4 Pro</h3><p data-i18n="hear.2d">The same ladder, thinner and steadier, from 30 to 50 m away.</p></figure><figure><img src="heard-none.webp" width="1000" height="640" loading="lazy" alt=""><h3 data-i18n="hear.3t">Countryside, no drone</h3><p data-i18n="hear.3d">Background noise and a single passing tone. No ladder.</p></figure></div>
 <p class="range" data-i18n="hear.range">Range depends on the drone, the wind and the noise around it. Small drones beyond about 80 m are usually missed.</p>
+</div></section>
+
+<section class="share band"><div class="wrap">
+<div><h2 data-i18n="share.title">Help it learn new sounds</h2><p data-i18n="share.desc">Recordings of other drones and other places make Batear more accurate. So do sounds that could fool it, such as sirens, engines and wind. A phone recording is fine, and you need no account.</p><div class="acts"><a class="btn main" href="upload/" data-i18n="share.cta">Share a recording</a><a class="btn" href="https://huggingface.co/datasets/batear-io/drone-audio" target="_blank" rel="noopener" data-i18n="share.browse">Browse the recordings</a></div></div>
+<a class="slot" href="upload/"><span data-i18n="share.slot">Your recording goes here</span></a>
 </div></section>
 
 <section class="path band"><div class="wrap">
@@ -193,6 +205,11 @@ const text = {
   "nav.how": "How it works",
   "nav.hardware": "Hardware",
   "nav.share": "Share recordings",
+  "share.title": "Help it learn new sounds",
+  "share.desc": "Recordings of other drones and other places make Batear more accurate. So do sounds that could fool it, such as sirens, engines and wind. A phone recording is fine, and you need no account.",
+  "share.cta": "Share a recording",
+  "share.browse": "Browse the recordings",
+  "share.slot": "Your recording goes here",
   "nav.docs": "Docs",
   "nav.donate": "Donate",
   "nav.menu": "Menu",
@@ -243,6 +260,11 @@ const text = {
   "nav.how": "運作方式",
   "nav.hardware": "硬體",
   "nav.share": "分享錄音",
+  "share.title": "幫它認識更多聲音",
+  "share.desc": "不同機型、不同地點的錄音，都能讓 Batear 聽得更準。容易混淆的聲音也很有用，例如警笛、引擎和風聲。用手機錄就可以，不用註冊。",
+  "share.cta": "分享錄音",
+  "share.browse": "聽聽現有的錄音",
+  "share.slot": "這裡等你的錄音",
   "nav.docs": "文件",
   "nav.donate": "贊助",
   "nav.menu": "選單",
@@ -293,6 +315,11 @@ const text = {
   "nav.how": "Як це працює",
   "nav.hardware": "Обладнання",
   "nav.share": "Надіслати запис",
+  "share.title": "Допоможіть йому вивчити нові звуки",
+  "share.desc": "Записи інших дронів та інших місць роблять Batear точнішим. Корисні й звуки, які можуть його обманути: сирени, двигуни, вітер. Підійде запис із телефону, реєстрація не потрібна.",
+  "share.cta": "Поділитися записом",
+  "share.browse": "Переглянути записи",
+  "share.slot": "Тут буде ваш запис",
   "nav.docs": "Документація",
   "nav.donate": "Підтримати",
   "nav.menu": "Меню",
