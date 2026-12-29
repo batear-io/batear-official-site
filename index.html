@@ -74,6 +74,7 @@ details{display:none}
 .model .two{align-items:start}
 .model p{font-size:18px;color:var(--mist)}
 .model p+p{margin-top:16px}
+.model p a{color:var(--glow)}
 
 .share .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(36px,7vw,112px);align-items:center}
 .share p{margin-top:20px;color:var(--mist);font-size:18px}
@@ -172,7 +173,7 @@ details div a{padding-block:12px;text-decoration:none;border-bottom:1px solid va
 <p class="range" data-i18n="hear.range">Range depends on the drone, the wind and the noise around it. Small drones beyond about 80 m are usually missed.</p>
 </div></section>
 
-<section class="model band" id="model"><div class="wrap two"><h2 data-i18n="model.title">A larger model, for a sharper ear</h2><div><p data-i18n="model.desc">We also trained a much larger neural network. It needs a computer rather than a $15 board, but in our tests it caught far more drones than the device does, and it can tell helicopters apart. Try the preview with your own recording.</p><p data-i18n="model.work">Protecting a site, building a product or doing research? We are open to commercial partnerships.</p><div class="acts"><a class="btn main" href="https://huggingface.co/spaces/TINGENLI/batear-try" target="_blank" rel="noopener" data-i18n="model.cta">Try the detector</a><a class="btn" href="mailto:contact@batear.io?subject=Batear%20partnership" data-i18n="model.mail">Work with us</a></div></div></div></section>
+<section class="model band" id="model"><div class="wrap two"><h2 data-i18n="model.title">A larger model, for a sharper ear</h2><div><p data-i18n="model.desc">We also trained a much larger neural network. It needs a computer rather than a $15 board, but in our tests it caught more drones than the device does, and it can tell helicopters apart. Try the preview with your own recording.</p><p><span data-i18n="model.test">In our tests, at the same rate of false alarms, it also caught more drones than three publicly available models.</span> <a href="https://huggingface.co/batear-io/batear-large" target="_blank" rel="noopener" data-i18n="model.results">See the test results</a></p><p data-i18n="model.work">Protecting a site, building a product or doing research? We are open to commercial partnerships.</p><div class="acts"><a class="btn main" href="https://huggingface.co/spaces/TINGENLI/batear-try" target="_blank" rel="noopener" data-i18n="model.cta">Try the detector</a><a class="btn" href="mailto:contact@batear.io?subject=Batear%20partnership" data-i18n="model.mail">Work with us</a></div></div></div></section>
 
 <section class="share band"><div class="wrap">
 <div><h2 data-i18n="share.title">Every recording makes the next alert more reliable</h2><p data-i18n="share.desc">Recordings of other drones and other places make Batear more accurate. So do sounds that could fool it, such as sirens, engines and wind. A phone recording is fine, and you need no account.</p><div class="acts"><a class="btn main" href="upload/" data-i18n="share.cta">Share a recording</a><a class="btn" href="https://huggingface.co/datasets/batear-io/drone-audio" target="_blank" rel="noopener" data-i18n="share.browse">Browse the recordings</a></div></div>
@@ -212,7 +213,9 @@ const text = {
   "nav.hardware": "Hardware",
   "nav.share": "Share recordings",
   "model.title": "A larger model, for a sharper ear",
-  "model.desc": "We also trained a much larger neural network. It needs a computer rather than a $15 board, but in our tests it caught far more drones than the device does, and it can tell helicopters apart. Try the preview with your own recording.",
+  "model.desc": "We also trained a much larger neural network. It needs a computer rather than a $15 board, but in our tests it caught more drones than the device does, and it can tell helicopters apart. Try the preview with your own recording.",
+  "model.test": "In our tests, at the same rate of false alarms, it also caught more drones than three publicly available models.",
+  "model.results": "See the test results",
   "model.work": "Protecting a site, building a product or doing research? We are open to commercial partnerships.",
   "model.cta": "Try the detector",
   "model.mail": "Work with us",
@@ -272,7 +275,9 @@ const text = {
   "nav.hardware": "硬體",
   "nav.share": "分享錄音",
   "model.title": "更大的模型，更靈的耳朵",
-  "model.desc": "我們另外訓練了一個大得多的神經網路。它要用電腦跑，不能放進 15 美元的板子，但在我們的測試中，抓到的無人機比裝置多出許多，還能分辨直升機。預覽版已經開放，歡迎拿你的錄音來試。",
+  "model.desc": "我們另外訓練了一個大得多的神經網路。它要用電腦跑，不能放進 15 美元的板子，但在我們的測試中，抓到的無人機比裝置多，還能分辨直升機。預覽版已經開放，歡迎拿你的錄音來試。",
+  "model.test": "在我們的測試中，誤報量相同時，它抓到的無人機比三個公開模型都多。",
+  "model.results": "看測試結果",
   "model.work": "想保護場地、開發產品或做研究嗎？歡迎洽談商業合作。",
   "model.cta": "試用偵測器",
   "model.mail": "洽談合作",
@@ -332,7 +337,9 @@ const text = {
   "nav.hardware": "Обладнання",
   "nav.share": "Надіслати запис",
   "model.title": "Більша модель — чутливіший слух",
-  "model.desc": "Ми також навчили значно більшу нейромережу. Їй потрібен комп’ютер, а не плата за $15, зате в наших тестах вона виявила набагато більше дронів, ніж пристрій, і вміє розпізнавати гелікоптери. Спробуйте попередню версію на власному записі.",
+  "model.desc": "Ми також навчили значно більшу нейромережу. Їй потрібен комп’ютер, а не плата за $15, зате в наших тестах вона виявила більше дронів, ніж пристрій, і вміє розпізнавати гелікоптери. Спробуйте попередню версію на власному записі.",
+  "model.test": "За однакової частки хибних тривог вона виявила в наших тестах більше дронів, ніж три інші загальнодоступні моделі.",
+  "model.results": "Переглянути результати",
   "model.work": "Захищаєте об’єкт, створюєте продукт чи проводите дослідження? Ми відкриті до комерційної співпраці.",
   "model.cta": "Спробувати детектор",
   "model.mail": "Співпраця",
